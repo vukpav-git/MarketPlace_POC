@@ -296,7 +296,7 @@ h3 a:hover {
 }
 .category-tile {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   gap: 9px;
   padding: 12px;

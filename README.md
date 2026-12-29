@@ -1,0 +1,42 @@
+# Relay Digital Services Marketplace
+
+Relay is a seeded local proof of concept for buying and selling digital services. The catalog, plan rules, orders and session progress persist in SQLite. Checkout uses an in-process payment simulation and never asks for card details.
+
+## Start the demo
+
+Use Node.js 26 and npm. The project uses the locally installed runtime and a locked dependency graph.
+
+```sh
+npm ci
+npm run dev
+```
+
+Open [Relay](http://127.0.0.1:3000). For a production build, run `npm run build` then `npm start`. Both start commands bind to loopback. The first request creates and seeds `.data/relay-demo.sqlite`.
+
+## Present the POC
+
+1. Search for **workflow** and open **Build an AI workflow for your business**. Choose **Ava Morgan** as buyer and select **Simulate checkout**.
+2. Switch to **Maya Chen** in the workspace and mark the order delivered. Switch back to Ava and accept delivery. Maya’s Platinum plan gives her $496 on the $620 contract while the platform receives $124 in simulated commission.
+3. Switch to **Sam Rivera** and record a session on the seeded eight-session guitar package. The order starts with three sessions complete.
+4. Switch to **Nina Petrović** and publish a new service. Pause and reactivate it to show how the catalog follows listing availability.
+5. Open **Seller plans** to compare Free, Silver, Gold and Platinum. Subscription prices are displayed and persona plans are preset.
+
+The database contains nine synthetic services in six categories, five personas spanning all four plans, and one active and one completed sample order. The hourly, milestone and custom offer entries illustrate service formats and use a fixed-total checkout. Session packages track fulfillment counts.
+
+## Development and verification
+
+```sh
+git config core.hooksPath .githooks
+npm run check
+npm run build
+npm exec -- playwright install chromium
+npm run test:e2e
+```
+
+To reuse local Chrome on Windows, set `$env:RELAY_PLAYWRIGHT_CHANNEL = 'chrome'` before running the browser tests. Those tests create an independent SQLite file under `.data/`.
+
+To reset the demo, stop the server and remove only `.data/relay-demo.sqlite` and its `-wal` and `-shm` sidecars if present. Starting the server again creates a fresh seed. The hook checks staged source, formatting and secrets, then runs type checking and domain tests.
+
+The catalog API is read-only. For example, visit [AI catalog as JSON](http://127.0.0.1:3000/api/v1/services?category=ai&sort=price). Supported query parameters are `q`, `category`, and `sort` (`price` or `recent`).
+
+See [DecisionLog.md](DecisionLog.md) for choices, [POC specification](specs/001-local-marketplace/spec.md) for evidence, [architecture](docs/architecture.md) for the enterprise database migration path, and [SECURITY.md](SECURITY.md) for the local trust model and release boundaries.

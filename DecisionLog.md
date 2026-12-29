@@ -1,6 +1,7 @@
 # Decision log
 
 ### DEC-0001 — Treat the enterprise brief as a roadmap
+
 - Date: 2026-12-29
 - Status: Accepted
 - Origin: Product-owner mandate for a seeded local POC and engineering decision on the first slice.
@@ -9,6 +10,7 @@
 - Evidence: [POC specification](specs/001-local-marketplace/spec.md).
 
 ### DEC-0002 — Local Node and SQLite
+
 - Date: 2026-12-29
 - Status: Accepted
 - Origin: Product-owner mandate for local storage and available tooling.
@@ -17,8 +19,26 @@
 - Evidence: [Node SQLite](https://nodejs.org/api/sqlite.html), [Next.js setup](https://nextjs.org/docs/app/getting-started/installation), [Tailwind setup](https://tailwindcss.com/docs/installation/framework-guides/nextjs).
 
 ### DEC-0003 — Single local workspace
+
 - Date: 2026-12-29
 - Status: Accepted
 - Origin: Engineering decision.
 - Decision: Use built-in demo personas, a server-managed HttpOnly cookie and same-origin mutations. No credentials or payment-provider configuration are required. Multi-session progress is tracked against a finite entitlements count. Capacity is a concurrent active-order limit released at completion or cancellation.
 - Revisit: Public access, calendar scheduling, time-zone rules, separate staff permissions or financial settlement.
+
+### DEC-0004 — Responsive catalog and local assets
+
+- Date: 2026-12-29
+- Status: Accepted
+- Origin: Engineering decision supporting the mobile and desktop presentation.
+- Decision: Position catalog search first, followed by category filters and service cards. Use a single-column mobile layout with keyboard-accessible native forms. Serve generated art and fonts locally.
+- Evidence: Chrome visual review at 1440 × 1024 and 390 × 844, with loaded imagery and no horizontal overflow. [Artwork prompts](docs/artwork.md).
+
+### DEC-0005 — POC quality scope
+
+- Date: 2026-12-29
+- Status: Accepted
+- Origin: Engineering decision.
+- Decision: Maintain a traceable constitution and acceptance specification without installing the Specify CLI. Gate line, branch and function coverage at 80% across the SQLite adapter and domain module together. Exercise the browser and API separately with Playwright.
+- Trade-off: The attachment’s enterprise-wide statement/per-workspace coverage and hosted release checks are outside this POC. GitHub Actions is versioned locally and has no configured remote.
+- Evidence: [POC specification](specs/001-local-marketplace/spec.md) and local Git history.

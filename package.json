@@ -36,7 +36,9 @@
     "@types/react-dom": "19.3.0",
     "eslint": "9.39.5",
     "eslint-config-next": "16.5.3",
+    "lint-staged": "17.7.1",
     "prettier": "3.10.3",
+    "secretlint": "15.5.0",
     "typescript": "6.0.3"
   }
 }
