@@ -11,3 +11,5 @@ package-lock.json
 .specify/integrations/
 .specify/init-options.json
 .specify/integration.json
+documents/Enterprise-Digital-Services-Marketplace-Master-Prompt.md
+documents/Relay-SpecKit-010-Prompt.md
