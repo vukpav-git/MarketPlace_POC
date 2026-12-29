@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Added site-wide System, Light and Dark appearance settings with a saved browser preference.
+- Documented the POC's coverage of the enterprise brief.
+
 ## 0.1.0
 
 - Added a responsive seeded service catalog, seller profiles and plan comparison.

@@ -42,3 +42,11 @@
 - Decision: Maintain a traceable constitution and acceptance specification without installing the Specify CLI. Gate line, branch and function coverage at 80% across the SQLite adapter and domain module together. Exercise the browser and API separately with Playwright.
 - Trade-off: The attachment’s enterprise-wide statement/per-workspace coverage and hosted release checks are outside this POC. GitHub Actions is versioned locally and has no configured remote.
 - Evidence: [POC specification](specs/001-local-marketplace/spec.md) and local Git history.
+
+### DEC-0006 — Persist the appearance preference in a browser cookie
+
+- Status: Accepted
+- Origin: User request for dark mode and an explicit comparison with the enterprise brief.
+- Decision: Default to the device appearance. Offer System, Light and Dark in the header, and render any override server-side from a cookie. Apply shared color tokens throughout the site.
+- Trade-off: An override applies to this browser. Navigation and refresh preserve it, and the System option returns control to the device.
+- Evidence: [Theme browser tests](e2e/theme.spec.ts) and [enterprise brief status](docs/enterprise-brief-status.md).

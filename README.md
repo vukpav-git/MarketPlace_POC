@@ -13,6 +13,8 @@ npm run dev
 
 Open [Relay](http://127.0.0.1:3000). For a production build, run `npm run build` then `npm start`. Both start commands bind to loopback. The first request creates and seeds `.data/relay-demo.sqlite`.
 
+Use the **Color theme** control in the header to choose System, Light or Dark. System follows the device appearance. An explicit choice is saved in the browser.
+
 ## Present the POC
 
 1. Search for **workflow** and open **Build an AI workflow for your business**. Choose **Ava Morgan** as buyer and select **Simulate checkout**.
@@ -40,3 +42,5 @@ To reset the demo, stop the server and remove only `.data/relay-demo.sqlite` and
 The catalog API is read-only. For example, visit [AI catalog as JSON](http://127.0.0.1:3000/api/v1/services?category=ai&sort=price). Supported query parameters are `q`, `category`, and `sort` (`price` or `recent`).
 
 See [DecisionLog.md](DecisionLog.md) for choices, [POC specification](specs/001-local-marketplace/spec.md) for evidence, [architecture](docs/architecture.md) for the enterprise database migration path, and [SECURITY.md](SECURITY.md) for the local trust model and release boundaries.
+
+The [enterprise brief status](docs/enterprise-brief-status.md) maps the POC and remaining work to the attached brief.
