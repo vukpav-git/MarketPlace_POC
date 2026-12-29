@@ -5,3 +5,8 @@
 - Preserve integer-cent accounting, immutable order economics, transactional capacity and server-side ownership checks.
 - Keep the demo bound to loopback. Use synthetic data, local simulation and explicitly configured provider sandboxes only.
 - Record material decisions and verification in DecisionLog.md and specs. Keep Git commits local.
+
+<!-- SPECKIT START -->
+
+Current feature plan: [003 Buyer Registration and Reviews](specs/003-buyer-reviews/plan.md).
+<!-- SPECKIT END -->
