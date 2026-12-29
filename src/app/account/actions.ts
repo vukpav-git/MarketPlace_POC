@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { isMarketError } from "../../lib/domain";
 import { sessionAge } from "../../lib/identity";
+import { serviceReturn, withServiceReturn } from "../../lib/service-return";
 import {
   accountCookie,
   accountId,
@@ -14,15 +15,12 @@ import {
 
 const field = (form: FormData, key: string) => String(form.get(key) ?? "");
 const cookieOptions = { httpOnly: true, sameSite: "lax" as const, path: "/" };
-const failure = (path: string, error: unknown): never => {
-  if (!isMarketError(error)) throw error;
-  redirect(path + "?error=" + encodeURIComponent(error.message));
-};
-
 export async function startAccount(form: FormData) {
-  const register = field(form, "mode") === "register";
-  const path = register ? "/account?mode=register" : "/account";
-  if (await accountId()) redirect("/workspace");
+  const mode = field(form, "mode");
+  const register = mode === "register" || mode === "buyer";
+  const path = register ? "/account?mode=" + mode : "/account";
+  const returnTo = serviceReturn(field(form, "returnTo"));
+  if (await accountId()) redirect(returnTo ?? "/workspace");
   const identity = marketplace().identity;
   const email = field(form, "email");
   const password = field(form, "password");
@@ -36,18 +34,22 @@ export async function startAccount(form: FormData) {
   } catch (error) {
     if (!isMarketError(error)) throw error;
     redirect(
-      path +
-        (register ? "&" : "?") +
-        "error=" +
-        encodeURIComponent(error.message),
+      withServiceReturn(
+        path +
+          (register ? "&" : "?") +
+          "error=" +
+          encodeURIComponent(error.message),
+        returnTo,
+      ),
     );
   }
   const jar = await cookies();
   jar.set(challengeCookie, challenge, { ...cookieOptions, maxAge: 300 });
-  redirect("/account/verify");
+  redirect(withServiceReturn("/account/verify", returnTo));
 }
 
 export async function checkAccount(form: FormData) {
+  const returnTo = serviceReturn(field(form, "returnTo"));
   const jar = await cookies();
   let session: string;
   try {
@@ -56,7 +58,13 @@ export async function checkAccount(form: FormData) {
       field(form, "code").trim(),
     );
   } catch (error) {
-    return failure("/account/verify", error);
+    if (!isMarketError(error)) throw error;
+    redirect(
+      withServiceReturn(
+        "/account/verify?error=" + encodeURIComponent(error.message),
+        returnTo,
+      ),
+    );
   }
   await savePersona("");
   jar.delete(challengeCookie);
@@ -64,7 +72,7 @@ export async function checkAccount(form: FormData) {
     ...cookieOptions,
     maxAge: sessionAge / 1000,
   });
-  redirect("/workspace");
+  redirect(returnTo ?? "/workspace");
 }
 
 export async function signOutAccount() {

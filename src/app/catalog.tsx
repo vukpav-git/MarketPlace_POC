@@ -11,6 +11,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { categories, money, type Category, type Listing } from "../lib/domain";
+import { ServiceRating } from "./reviews";
 
 export const categoryIcons = {
   development: Braces,
@@ -73,6 +74,11 @@ export function ServiceCard({ listing }: { listing: Listing }) {
           </span>
           {listing.name}
         </p>
+        {listing.reviewCount > 0 && (
+          <div className="mt-2">
+            <ServiceRating listing={listing} />
+          </div>
+        )}
         <div className="card-footer">
           <span>
             <Clock3 size={15} /> {listing.days} days

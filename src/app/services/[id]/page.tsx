@@ -19,6 +19,8 @@ import {
 import { startSandbox } from "../../payments/actions";
 import { buyListing } from "../../actions";
 import { ServiceArt } from "../../catalog";
+import { ServiceReviews } from "../../reviews";
+import { withServiceReturn } from "../../../lib/service-return";
 
 export default async function ServicePage({
   params,
@@ -60,6 +62,7 @@ export default async function ServicePage({
           <ServiceArt listing={item} />
           <h2>About this service</h2>
           <p className="body-copy">{item.description}</p>
+          <ServiceReviews listing={item} reviews={marketplace().reviews(id)} />
           {seller && (
             <div className="panel seller-panel">
               <h2>Meet {seller.name}</h2>
@@ -121,9 +124,23 @@ export default async function ServicePage({
               </Link>
             ))}
           {!buyer && (
-            <Link className="text-link mt-2" href="/account">
-              Sign in for sandbox checkout
-            </Link>
+            <div className="mt-2 flex flex-wrap gap-x-4 gap-y-2">
+              <Link
+                className="text-link"
+                href={withServiceReturn(
+                  "/account?mode=buyer",
+                  "/services/" + item.id,
+                )}
+              >
+                Create buyer account
+              </Link>
+              <Link
+                className="text-link"
+                href={withServiceReturn("/account", "/services/" + item.id)}
+              >
+                Sign in
+              </Link>
+            </div>
           )}
           {account &&
             item.seller !== account &&

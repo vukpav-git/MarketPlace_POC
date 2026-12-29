@@ -52,6 +52,17 @@ export interface Listing extends ListingInput {
   initials: string;
   state: ListingState;
   available: number;
+  ratingAverage: number | null;
+  reviewCount: number;
+  demoReviewCount: number;
+}
+export interface Review {
+  id: string;
+  author: string;
+  rating: number;
+  description: string;
+  created: string;
+  demo: boolean;
 }
 export interface Order {
   sandbox?: true;

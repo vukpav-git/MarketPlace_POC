@@ -128,3 +128,42 @@ export const seedListings: (ListingInput & { id: string; seller: string })[] = [
     featured: false,
   },
 ];
+
+export const seedReviews = [
+  {
+    key: "design-ava",
+    listing: "design-system",
+    buyer: "ava",
+    rating: 5,
+    created: "2025-02-07",
+    description:
+      "The component library was easy to hand over, and the accessibility notes helped our team adopt it quickly.",
+  },
+  {
+    key: "design-sam",
+    listing: "design-system",
+    buyer: "sam",
+    rating: 4,
+    created: "2025-02-14",
+    description:
+      "The core components were thoughtful and well documented. A few more examples for dense dashboards would have helped.",
+  },
+  {
+    key: "site-nina",
+    listing: "product-site",
+    buyer: "nina",
+    rating: 5,
+    created: "2025-02-20",
+    description:
+      "The site loaded quickly and looked crisp on mobile. The handoff made it easy to update our launch copy.",
+  },
+  {
+    key: "film-leo",
+    listing: "launch-film",
+    buyer: "leo",
+    rating: 4,
+    created: "2025-02-26",
+    description:
+      "The edit gave our footage a clear story and the captions were accurate. The first cut needed a little more breathing room.",
+  },
+];

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added buyer registration from service pages, written 1–5 reviews for completed purchases, and four labeled example reviews.
+
 - Added registered local accounts with simulated MFA, scoped agent credentials and seller write endpoints.
 - Added Stripe and PayPal sandbox checkout adapters, capacity reservations and server-side payment verification.
 

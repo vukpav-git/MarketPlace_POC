@@ -59,3 +59,11 @@
 - Decision: Use provider-hosted test checkout, reserve capacity transactionally, and activate the order only after matching server-side confirmation. Expired paid reservations require operator review.
 - Trade-offs: The displayed MFA code is intended for local presentation. The integrations cover buyer checkout, with local commission and earnings. Deploying a marketplace with real identity recovery, provider seller onboarding, transfers or subscription billing is separate scope.
 - Evidence: [Feature 002](specs/002-accounts-payments-agent/spec.md) and [operator guide](docs/feature-002.md).
+
+### DEC-0008 — Buyer onboarding and purchase-backed reviews
+
+- Status: Accepted
+- Origin: User request for buyer registration, 1–5 ratings with descriptions, and demo data.
+- Decision: Add a buyer entry point to the shared account flow. Return to a validated local service path after verification. Let the buyer post one review per completed order, with their public display name and up to 1,000 characters of text.
+- Decision: Seed four labeled reviews backed by completed demo orders. Include demo feedback in the rating summary with a visible label and keep Ava's completed SEO order available for a review demonstration.
+- Evidence: [Feature 003](specs/003-buyer-reviews/spec.md), SQLite review tests and browser registration and review journeys.

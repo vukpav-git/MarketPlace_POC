@@ -1,14 +1,15 @@
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { challengeCookie, marketplace } from "../../../lib/server";
+import { serviceReturn, withServiceReturn } from "../../../lib/service-return";
 import { checkAccount } from "../actions";
 
 export default async function Verify({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string }>;
+  searchParams: Promise<{ error?: string; returnTo?: string }>;
 }) {
-  const { error } = await searchParams;
+  const { error, returnTo } = await searchParams;
   const key = (await cookies()).get(challengeCookie)?.value;
   const code = key && marketplace().identity.demoCode(key);
   return (
@@ -19,6 +20,11 @@ export default async function Verify({
       </p>
       {code ? (
         <form className="panel listing-form" action={checkAccount}>
+          <input
+            type="hidden"
+            name="returnTo"
+            value={serviceReturn(returnTo) ?? ""}
+          />
           {error && (
             <p role="alert" className="alert error form-wide">
               {error.slice(0, 280)}
@@ -48,7 +54,10 @@ export default async function Verify({
       ) : (
         <div className="empty">
           <p>This challenge has expired.</p>
-          <Link className="text-link" href="/account">
+          <Link
+            className="text-link"
+            href={withServiceReturn("/account", returnTo)}
+          >
             Sign in again
           </Link>
         </div>

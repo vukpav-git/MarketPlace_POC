@@ -11,8 +11,9 @@ import {
   type ListingInput,
   type Order,
   type Profile,
+  type Review,
 } from "./domain.ts";
-import { seedListings } from "./seed.ts";
+import { seedListings, seedReviews } from "./seed.ts";
 import { Identity, transact } from "./identity.ts";
 import type { Confirmation, Payment, Provider } from "./sandbox.ts";
 
@@ -55,17 +56,31 @@ CREATE TABLE IF NOT EXISTS sandbox_payments (
   reference TEXT, url TEXT, UNIQUE(buyer, request), UNIQUE(provider, reference)
 ) STRICT;
 CREATE INDEX IF NOT EXISTS sandbox_capacity ON sandbox_payments (listing, state, expires);
+CREATE TABLE IF NOT EXISTS reviews (
+  id TEXT PRIMARY KEY,
+  order_id TEXT NOT NULL UNIQUE REFERENCES orders(id),
+  rating INTEGER NOT NULL CHECK(rating BETWEEN 1 AND 5),
+  description TEXT NOT NULL CHECK(length(trim(description)) BETWEEN 1 AND 1000),
+  created TEXT NOT NULL,
+  demo INTEGER NOT NULL CHECK(demo IN (0, 1))
+) STRICT;
 `;
 
 const selectListing = `SELECT l.id, l.title, l.description, l.seller, l.category, l.price,
   l.days, l.capacity, l.sessions, l.model, l.featured,
+  feedback.average AS ratingAverage, coalesce(feedback.total, 0) AS reviewCount,
+  coalesce(feedback.demo, 0) AS demoReviewCount,
   CASE WHEN EXISTS (SELECT 1 FROM listing_archives a WHERE a.listing = l.id) THEN 'archived'
     WHEN l.published = '' THEN 'draft' ELSE l.state END AS state, p.name, p.initials,
   l.capacity - (SELECT count(*) FROM orders o WHERE o.listing = l.id
     AND o.status IN ('active', 'delivered')) -
     (SELECT count(*) FROM sandbox_payments s WHERE s.listing = l.id
       AND s.state = 'pending' AND s.expires > unixepoch('subsec') * 1000) AS available
-  FROM listings l JOIN profiles p ON l.seller = p.id`;
+  FROM listings l JOIN profiles p ON l.seller = p.id
+  LEFT JOIN (
+    SELECT o.listing, avg(r.rating) AS average, count(*) AS total, sum(r.demo) AS demo
+    FROM reviews r JOIN orders o ON o.id = r.order_id GROUP BY o.listing
+  ) feedback ON feedback.listing = l.id`;
 const orderFields =
   "id, title, buyer, seller, total, fee, sellerAmount, status, sessions, attended";
 
@@ -164,6 +179,126 @@ export class Marketplace {
         0,
         0,
         "seed-seo",
+      );
+      const reviews = this.db.prepare(
+        "INSERT INTO reviews VALUES (?, ?, ?, ?, ?, 1) ON CONFLICT(order_id) DO NOTHING",
+      );
+      for (const review of seedReviews) {
+        const listing = seedListings.find((item) => item.id === review.listing);
+        if (!listing)
+          throw new Error("Missing review seed listing: " + review.listing);
+        const order = "demo-review-" + review.key;
+        const seller = demoProfiles.find(
+          (profile) => profile.id === listing.seller,
+        );
+        if (!seller)
+          throw new Error("Missing review seed seller: " + listing.seller);
+        const fee = Math.round(
+          (listing.price * plans[seller.plan].commission) / 100,
+        );
+        orders.run(
+          order,
+          listing.id,
+          review.buyer,
+          listing.seller,
+          listing.title,
+          listing.price,
+          fee,
+          listing.price - fee,
+          "completed",
+          listing.sessions,
+          listing.sessions,
+          "seed-review-" + review.key,
+        );
+        reviews.run(
+          "sample-" + review.key,
+          order,
+          review.rating,
+          review.description,
+          review.created,
+        );
+      }
+    });
+  }
+
+  reviewableOrder(buyer: string, id: string) {
+    return this.db
+      .prepare(
+        `SELECT o.title, o.listing FROM orders o
+      WHERE o.id = ? AND o.buyer = ? AND o.status = 'completed'
+      AND NOT EXISTS (SELECT 1 FROM reviews r WHERE r.order_id = o.id)`,
+      )
+      .get(id, buyer) as { title: string; listing: string } | undefined;
+  }
+
+  reviewedOrders(buyer: string) {
+    const rows = this.db
+      .prepare(
+        `SELECT o.id, CASE WHEN l.state = 'published' THEN l.id END AS listing
+      FROM orders o JOIN reviews r ON r.order_id = o.id
+      JOIN listings l ON l.id = o.listing WHERE o.buyer = ?`,
+      )
+      .all(buyer);
+    return new Map(
+      rows.map((row) => [
+        String(row.id),
+        row.listing === null ? null : String(row.listing),
+      ]),
+    );
+  }
+
+  reviews(listing: string): Review[] {
+    const rows = this.db
+      .prepare(
+        `SELECT r.id, p.name AS author, r.rating, r.description, r.created, r.demo
+      FROM reviews r JOIN orders o ON o.id = r.order_id JOIN profiles p ON p.id = o.buyer
+      WHERE o.listing = ? ORDER BY r.created DESC, r.id DESC LIMIT 20`,
+      )
+      .all(listing) as unknown as (Omit<Review, "demo"> & { demo: number })[];
+    return rows.map((row) => ({ ...row, demo: Boolean(row.demo) }));
+  }
+
+  submitReview(
+    buyer: string,
+    order: string,
+    rating: number,
+    description: string,
+  ) {
+    if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
+      throw new MarketError("Choose a whole-number rating from 1 to 5.");
+    }
+    const text = description.trim();
+    if (text.length === 0 || text.length > 1000) {
+      throw new MarketError(
+        "Enter a review description of 1 to 1,000 characters.",
+      );
+    }
+    const demo = demoProfiles.some((profile) => profile.id === buyer);
+    this.transaction(() => {
+      const result = this.db
+        .prepare(
+          `INSERT INTO reviews (id, order_id, rating, description, created, demo)
+        SELECT ?, id, ?, ?, ?, ? FROM orders WHERE id = ? AND buyer = ? AND status = 'completed'
+        ON CONFLICT(order_id) DO NOTHING`,
+        )
+        .run(
+          randomUUID(),
+          rating,
+          text,
+          new Date().toISOString(),
+          Number(demo),
+          order,
+          buyer,
+        );
+      if (result.changes === 1) return;
+      const completed = this.db
+        .prepare(
+          "SELECT id FROM orders WHERE id = ? AND buyer = ? AND status = 'completed'",
+        )
+        .get(order, buyer);
+      if (completed) throw new MarketError("You already reviewed this order.");
+      throw new MarketError(
+        "Only the buyer of a completed purchase can post a review.",
       );
     });
   }

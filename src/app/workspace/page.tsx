@@ -19,6 +19,7 @@ const messages = {
   published: "Your service is now published.",
   listing: "Listing availability updated.",
   order: "Order updated.",
+  review: "Your review was posted.",
 } as const;
 
 function actions(order: Order, actor: Profile) {
@@ -44,6 +45,9 @@ export default async function Workspace({
   const account = await accountId();
   const payments = account ? marketplace().pendingPayments(account) : [];
   const orders = actor ? marketplace().orders(actor.id) : [];
+  const reviewed = actor
+    ? marketplace().reviewedOrders(actor.id)
+    : new Map<string, string | null>();
   const listings = actor ? marketplace().sellerListings(actor.id) : [];
   const message = Object.entries(messages).find(([key]) => key === notice)?.[1];
   return (
@@ -90,7 +94,10 @@ export default async function Workspace({
             <ArrowRight size={16} />
           </button>
           <Link className="text-link" href="/account">
-            Sign in or create an account
+            Sign in
+          </Link>
+          <Link className="text-link" href="/account?mode=buyer">
+            Create buyer account
           </Link>
         </form>
       )}
@@ -175,6 +182,27 @@ export default async function Workspace({
                       )}
                     </div>
                     <div className="row-actions">
+                      {actor.id === order.buyer &&
+                        order.status === "completed" &&
+                        (reviewed.get(order.id) ? (
+                          <Link
+                            className="button button-outline"
+                            href={
+                              "/services/" + reviewed.get(order.id) + "#reviews"
+                            }
+                          >
+                            View review
+                          </Link>
+                        ) : reviewed.has(order.id) ? (
+                          <span className="pill">Review posted</span>
+                        ) : (
+                          <Link
+                            className="button button-outline"
+                            href={"/workspace/reviews/" + order.id}
+                          >
+                            Write a review
+                          </Link>
+                        ))}
                       {actions(order, actor).map((action) => (
                         <form action={changeOrder} key={action.key}>
                           <input type="hidden" name="id" value={order.id} />

@@ -46,3 +46,5 @@ See [DecisionLog.md](DecisionLog.md) for choices, [POC specification](specs/001-
 The [enterprise brief status](docs/enterprise-brief-status.md) maps the POC and remaining work to the attached brief.
 
 [Feature 002](specs/002-accounts-payments-agent/spec.md) adds registered accounts with simulated MFA, agent listing writes and optional Stripe and PayPal sandbox checkout. See the [operator guide](docs/feature-002.md) for configuration and API examples.
+
+[Feature 003](specs/003-buyer-reviews/spec.md) adds buyer registration from a service and one written 1–5 review per completed purchase. The design system, product website and launch video services have four labeled demo reviews. To post a review during a demo, choose Ava Morgan and open her completed SEO purchase.
