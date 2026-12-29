@@ -1,0 +1,121 @@
+import { randomUUID } from "node:crypto";
+import Link from "next/link";
+import {
+  ArrowLeft,
+  ArrowRight,
+  CalendarDays,
+  CircleCheck,
+  Layers,
+  ShieldCheck,
+} from "lucide-react";
+import { notFound } from "next/navigation";
+import { categories, money } from "../../../lib/domain";
+import { marketplace, persona } from "../../../lib/server";
+import { buyListing } from "../../actions";
+import { ServiceArt } from "../../catalog";
+
+export default async function ServicePage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ error?: string }>;
+}) {
+  const { id } = await params;
+  const { error } = await searchParams;
+  const buyer = await persona();
+  const item = marketplace().listing(id);
+  if (!item || (item.state !== "published" && buyer?.id !== item.seller))
+    notFound();
+  const seller = marketplace().profile(item.seller);
+  return (
+    <div className="frame interior">
+      <Link className="text-link back" href="/#services">
+        <ArrowLeft size={16} /> Back to services
+      </Link>
+      <div className="detail-grid">
+        <section className="detail">
+          <span className="pill">{categories[item.category]}</span>
+          <h1>{item.title}</h1>
+          <Link
+            className="seller-line profile-link"
+            href={"/providers/" + item.seller}
+          >
+            <span className={`avatar tone-${item.category}`}>
+              {item.initials}
+            </span>
+            {item.name} <ArrowRight size={15} />
+          </Link>
+          <ServiceArt listing={item} />
+          <h2>About this service</h2>
+          <p className="body-copy">{item.description}</p>
+          {seller && (
+            <div className="panel seller-panel">
+              <h2>Meet {seller.name}</h2>
+              <p>{seller.bio}</p>
+              <Link className="text-link" href={"/providers/" + seller.id}>
+                View profile <ArrowRight size={16} />
+              </Link>
+            </div>
+          )}
+        </section>
+        <aside className="panel booking">
+          <p className="eyebrow">{item.model}</p>
+          <p className="booking-price">{money(item.price)}</p>
+          <p className="muted">Total service price in USD</p>
+          <ul className="fact-list">
+            <li>
+              <CalendarDays size={18} /> {item.days} days delivery
+            </li>
+            <li>
+              <Layers size={18} />{" "}
+              {item.state === "paused"
+                ? "Paused by seller"
+                : item.available
+                  ? `${item.available} ${item.available === 1 ? "opening" : "openings"} available`
+                  : "Currently at capacity"}
+            </li>
+            {item.sessions > 0 && (
+              <li>
+                <CircleCheck size={18} /> {item.sessions} sessions included
+              </li>
+            )}
+          </ul>
+          {error && (
+            <p role="alert" className="alert error">
+              {error.slice(0, 280)}
+            </p>
+          )}
+          {item.state === "published" &&
+            item.available > 0 &&
+            (buyer?.id === item.seller ? (
+              <p className="muted">
+                This service belongs to your current demo profile.
+              </p>
+            ) : buyer ? (
+              <form action={buyListing}>
+                <input type="hidden" name="id" value={item.id} />
+                <input type="hidden" name="key" value={randomUUID()} />
+                <button className="button button-primary w-full" type="submit">
+                  Simulate checkout <ArrowRight size={17} />
+                </button>
+              </form>
+            ) : (
+              <Link
+                className="button button-primary w-full"
+                href={
+                  "/workspace?returnTo=" +
+                  encodeURIComponent("/services/" + item.id)
+                }
+              >
+                Choose a demo buyer <ArrowRight size={17} />
+              </Link>
+            ))}
+          <p className="payment-note">
+            <ShieldCheck size={16} /> Demo payments only. No card required.
+          </p>
+        </aside>
+      </div>
+    </div>
+  );
+}

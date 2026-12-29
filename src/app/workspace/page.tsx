@@ -1,0 +1,214 @@
+import Link from "next/link";
+import { ArrowRight, Plus, Settings2 } from "lucide-react";
+import {
+  demoProfiles,
+  money,
+  plans,
+  type Order,
+  type Profile,
+} from "../../lib/domain";
+import { marketplace, persona } from "../../lib/server";
+import { changeListingState, changeOrder, choosePersona } from "../actions";
+
+export const metadata = { title: "Workspace" };
+const messages = {
+  checkout: "Demo payment accepted. Your order is active.",
+  published: "Your service is now published.",
+  listing: "Listing availability updated.",
+  order: "Order updated.",
+} as const;
+
+function actions(order: Order, actor: Profile) {
+  if (order.status === "active") {
+    if (actor.id === order.buyer)
+      return [{ key: "cancel", label: "Cancel order" }];
+    if (order.attended < order.sessions)
+      return [{ key: "session", label: "Record session" }];
+    return [{ key: "deliver", label: "Mark delivered" }];
+  }
+  if (order.status === "delivered" && actor.id === order.buyer)
+    return [{ key: "accept", label: "Accept delivery" }];
+  return [];
+}
+
+export default async function Workspace({
+  searchParams,
+}: {
+  searchParams: Promise<{ returnTo?: string; error?: string; notice?: string }>;
+}) {
+  const { returnTo, error, notice } = await searchParams;
+  const actor = await persona();
+  const orders = actor ? marketplace().orders(actor.id) : [];
+  const listings = actor ? marketplace().sellerListings(actor.id) : [];
+  const message = Object.entries(messages).find(([key]) => key === notice)?.[1];
+  return (
+    <div className="frame interior workspace">
+      <p className="eyebrow">Local demo</p>
+      <div className="section-head workspace-head">
+        <div>
+          <h1>{actor ? actor.name + "’s workspace" : "Demo workspace"}</h1>
+          <p className="lead">
+            {actor
+              ? "Manage your services and follow orders in one place."
+              : "Choose a sample profile to buy, sell or track services."}
+          </p>
+        </div>
+        {actor && (
+          <Link className="button button-primary" href="/workspace/new">
+            <Plus size={18} /> Publish a service
+          </Link>
+        )}
+      </div>
+      <form className="panel persona-picker" action={choosePersona}>
+        <Settings2 size={20} />
+        <label htmlFor="persona">Demo profile</label>
+        <select id="persona" name="persona" defaultValue={actor?.id ?? "ava"}>
+          {demoProfiles.map((profile) => (
+            <option value={profile.id} key={profile.id}>
+              {profile.name} · {profile.plan}
+            </option>
+          ))}
+        </select>
+        <input type="hidden" name="returnTo" value={returnTo ?? ""} />
+        <button type="submit" className="button button-outline">
+          {actor || returnTo ? "Switch profile" : "Enter workspace"}{" "}
+          <ArrowRight size={16} />
+        </button>
+      </form>
+      {error && (
+        <p role="alert" className="alert error">
+          {error.slice(0, 280)}
+        </p>
+      )}
+      {message && (
+        <p role="status" className="alert success">
+          {message}
+        </p>
+      )}
+      {actor && (
+        <>
+          <section
+            className="workspace-section"
+            aria-labelledby="orders-heading"
+          >
+            <div className="section-head">
+              <h2 id="orders-heading">Orders</h2>
+              <Link className="text-link" href="/#services">
+                Explore services <ArrowRight size={16} />
+              </Link>
+            </div>
+            {orders.length ? (
+              <div className="workspace-list">
+                {orders.map((order) => (
+                  <article
+                    className="panel order-row"
+                    id={"order-" + order.id}
+                    key={order.id}
+                  >
+                    <div>
+                      <div className="row-meta">
+                        <span className="pill">{order.status}</span>
+                        <span>
+                          {actor.id === order.buyer ? "Purchase" : "Sale"}
+                        </span>
+                      </div>
+                      <h3>{order.title}</h3>
+                      {order.sessions > 0 && (
+                        <p className="muted">
+                          {order.attended} of {order.sessions} sessions
+                          completed
+                        </p>
+                      )}
+                    </div>
+                    <div className="order-total">
+                      <strong>{money(order.total)}</strong>
+                      {actor.id === order.seller && (
+                        <small>
+                          {money(order.sellerAmount)} seller share ·{" "}
+                          {money(order.fee)} fee
+                        </small>
+                      )}
+                    </div>
+                    <div className="row-actions">
+                      {actions(order, actor).map((action) => (
+                        <form action={changeOrder} key={action.key}>
+                          <input type="hidden" name="id" value={order.id} />
+                          <input
+                            type="hidden"
+                            name="action"
+                            value={action.key}
+                          />
+                          <button
+                            className="button button-outline"
+                            type="submit"
+                          >
+                            {action.label}
+                          </button>
+                        </form>
+                      ))}
+                    </div>
+                  </article>
+                ))}
+              </div>
+            ) : (
+              <p className="empty">
+                Orders will appear here after a demo checkout.
+              </p>
+            )}
+          </section>
+          <section
+            className="workspace-section"
+            aria-labelledby="listings-heading"
+          >
+            <div className="section-head">
+              <div>
+                <h2 id="listings-heading">Your listings</h2>
+                <p>
+                  {actor.plan} plan ·{" "}
+                  {listings.filter((item) => item.state === "published").length}{" "}
+                  of {plans[actor.plan].quota} active
+                </p>
+              </div>
+              <Link className="text-link" href="/plans">
+                Compare plans <ArrowRight size={16} />
+              </Link>
+            </div>
+            {listings.length ? (
+              <div className="workspace-list">
+                {listings.map((item) => (
+                  <article className="panel order-row" key={item.id}>
+                    <div>
+                      <div className="row-meta">
+                        <span className="pill">{item.state}</span>
+                        <span>{item.model}</span>
+                      </div>
+                      <h3>
+                        <Link href={"/services/" + item.id}>{item.title}</Link>
+                      </h3>
+                    </div>
+                    <strong>{money(item.price)}</strong>
+                    <form action={changeListingState} className="row-actions">
+                      <input type="hidden" name="id" value={item.id} />
+                      <input
+                        type="hidden"
+                        name="state"
+                        value={
+                          item.state === "published" ? "paused" : "published"
+                        }
+                      />
+                      <button className="button button-outline" type="submit">
+                        {item.state === "published" ? "Pause" : "Reactivate"}
+                      </button>
+                    </form>
+                  </article>
+                ))}
+              </div>
+            ) : (
+              <p className="empty">You have no listings yet.</p>
+            )}
+          </section>
+        </>
+      )}
+    </div>
+  );
+}

@@ -16,7 +16,13 @@ export const plans = {
 } as const;
 export type Plan = keyof typeof plans;
 
-export const models = ["Fixed price", "Hourly package", "Sessions", "Milestones", "Custom offer"] as const;
+export const models = [
+  "Fixed price",
+  "Hourly package",
+  "Sessions",
+  "Milestones",
+  "Custom offer",
+] as const;
 export type Model = (typeof models)[number];
 export type ListingState = "published" | "paused";
 export type OrderStatus = "active" | "delivered" | "completed" | "cancelled";
@@ -59,44 +65,123 @@ export interface Order {
   sessions: number;
   attended: number;
 }
-export interface CatalogQuery { q?: string; category?: string; sort?: string; }
+export interface CatalogQuery {
+  q?: string;
+  category?: string;
+  sort?: string;
+}
 
 export const demoProfiles = [
-  { id: "ava", name: "Ava Morgan", initials: "AM", plan: "Free", bio: "Product lead exploring specialist support for her next launch." },
-  { id: "nina", name: "Nina Petrović", initials: "NP", plan: "Gold", bio: "Independent designer creating identities, design systems and digital products." },
-  { id: "leo", name: "Leo Park", initials: "LP", plan: "Free", bio: "Software engineer helping teams turn prototypes into working products." },
-  { id: "maya", name: "Maya Chen", initials: "MC", plan: "Platinum", bio: "Automation consultant and instructor focused on thoughtful workflows." },
-  { id: "sam", name: "Sam Rivera", initials: "SR", plan: "Silver", bio: "Independent video editor, musician and digital growth specialist." },
+  {
+    id: "ava",
+    name: "Ava Morgan",
+    initials: "AM",
+    plan: "Free",
+    bio: "Product lead exploring specialist support for her next launch.",
+  },
+  {
+    id: "nina",
+    name: "Nina Petrović",
+    initials: "NP",
+    plan: "Gold",
+    bio: "Independent designer creating identities, design systems and digital products.",
+  },
+  {
+    id: "leo",
+    name: "Leo Park",
+    initials: "LP",
+    plan: "Free",
+    bio: "Software engineer helping teams turn prototypes into working products.",
+  },
+  {
+    id: "maya",
+    name: "Maya Chen",
+    initials: "MC",
+    plan: "Platinum",
+    bio: "Automation consultant and instructor focused on thoughtful workflows.",
+  },
+  {
+    id: "sam",
+    name: "Sam Rivera",
+    initials: "SR",
+    plan: "Silver",
+    bio: "Independent video editor, musician and digital growth specialist.",
+  },
 ] satisfies Profile[];
 
-export const money = (cents: number) => new Intl.NumberFormat("en-US", {
-  style: "currency", currency: "USD", maximumFractionDigits: cents % 100 ? 2 : 0,
-}).format(cents / 100);
+export const money = (cents: number) =>
+  new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+    maximumFractionDigits: cents % 100 ? 2 : 0,
+  }).format(cents / 100);
 
 export class MarketError extends Error {}
 
 export function validateListing(input: ListingInput) {
-  if (typeof input.title !== "string" || typeof input.description !== "string") {
+  if (
+    typeof input.title !== "string" ||
+    typeof input.description !== "string"
+  ) {
     throw new MarketError("Check the listing title and description.");
   }
-  const { title, description, category, price, days, capacity, sessions, model } = input;
-  if (title.trim().length < 5 || title.length > 90 || description.trim().length < 20 ||
-    description.length > 1600 || !Object.hasOwn(categories, category) || !models.includes(model) ||
-    !Number.isInteger(price) || price < 100 || price > 10000000 ||
-    !Number.isInteger(days) || days < 1 || days > 365 ||
-    !Number.isInteger(capacity) || capacity < 1 || capacity > 100 ||
-    !Number.isInteger(sessions) || sessions < 0 || sessions > 60 ||
-    (model === "Sessions" ? sessions < 1 : sessions !== 0)) {
-    throw new MarketError("Check the listing details. Session packages require 1–60 sessions; other models use zero.");
+  const {
+    title,
+    description,
+    category,
+    price,
+    days,
+    capacity,
+    sessions,
+    model,
+  } = input;
+  if (
+    title.trim().length < 5 ||
+    title.length > 90 ||
+    description.trim().length < 20 ||
+    description.length > 1600 ||
+    !Object.hasOwn(categories, category) ||
+    !models.includes(model) ||
+    !Number.isInteger(price) ||
+    price < 100 ||
+    price > 10000000 ||
+    !Number.isInteger(days) ||
+    days < 1 ||
+    days > 365 ||
+    !Number.isInteger(capacity) ||
+    capacity < 1 ||
+    capacity > 100 ||
+    !Number.isInteger(sessions) ||
+    sessions < 0 ||
+    sessions > 60 ||
+    (model === "Sessions" ? sessions < 1 : sessions !== 0)
+  ) {
+    throw new MarketError(
+      "Check the listing details. Session packages require 1–60 sessions; other models use zero.",
+    );
   }
 }
 
-export function orderChange(order: Order, actor: string, action: string): Pick<Order, "status" | "attended"> {
+export function orderChange(
+  order: Order,
+  actor: string,
+  action: string,
+): Pick<Order, "status" | "attended"> {
   const { status, attended, sessions } = order;
-  if (action === "session" && actor === order.seller && status === "active" && attended < sessions) {
+  if (
+    action === "session" &&
+    actor === order.seller &&
+    status === "active" &&
+    attended < sessions
+  ) {
     return { status, attended: attended + 1 };
   }
-  if (action === "deliver" && actor === order.seller && status === "active" && attended === sessions) {
+  if (
+    action === "deliver" &&
+    actor === order.seller &&
+    status === "active" &&
+    attended === sessions
+  ) {
     return { status: "delivered", attended };
   }
   if (action === "accept" && actor === order.buyer && status === "delivered") {
