@@ -43,9 +43,23 @@ export function ServiceArt({ listing }: { listing: Listing }) {
   );
 }
 
-export function ServiceCard({ listing }: { listing: Listing }) {
+export function ServiceCard({
+  listing,
+  linkSeller = true,
+}: {
+  listing: Listing;
+  linkSeller?: boolean;
+}) {
   const auction = listing.auction;
   const open = auction && auctionIsOpen(auction);
+  const seller = (
+    <>
+      <span className={`avatar tone-${listing.category}`} aria-hidden="true">
+        {listing.initials}
+      </span>
+      {listing.name}
+    </>
+  );
   return (
     <article className="service-card">
       <Link
@@ -72,12 +86,16 @@ export function ServiceCard({ listing }: { listing: Listing }) {
             {listing.title} <ArrowUpRight size={17} />
           </Link>
         </h3>
-        <p className="seller-line">
-          <span className={`avatar tone-${listing.category}`}>
-            {listing.initials}
-          </span>
-          {listing.name}
-        </p>
+        {linkSeller ? (
+          <Link
+            className="seller-line profile-link self-start"
+            href={"/providers/" + listing.seller}
+          >
+            {seller}
+          </Link>
+        ) : (
+          <p className="seller-line">{seller}</p>
+        )}
         {listing.reviewCount > 0 && (
           <div className="mt-2">
             <ServiceRating listing={listing} />

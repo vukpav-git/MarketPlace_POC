@@ -47,10 +47,12 @@ The [enterprise brief status](docs/enterprise-brief-status.md) maps the POC and 
 
 [Feature 002](specs/002-accounts-payments-agent/spec.md) adds registered accounts with simulated MFA, agent listing writes and optional Stripe and PayPal sandbox checkout. See the [operator guide](docs/feature-002.md) for configuration and API examples.
 
-[Feature 003](specs/003-buyer-reviews/spec.md) adds buyer registration from a service and one written 1–5 review per completed purchase. The design system, product website and launch video services have four labeled demo reviews. To post a review during a demo, choose Ava Morgan and open her completed SEO purchase.
+[Feature 003](specs/003-buyer-reviews/spec.md) adds buyer registration from a service and one written 1–5 review per completed purchase. The catalog has six labeled demo reviews. To post a review during a demo, choose Ava Morgan and open her completed SEO purchase.
 
 [Feature 004](specs/004-service-auctions/spec.md) adds seven-day auctions. Select **Seven-day auction** when publishing and set the minimum selling price. Each bid must reach the minimum and exceed the current highest bid. The winner claims one service at their bid price using simulated checkout.
 
 For a demo, open **Review a portfolio for accessibility** to place a bid. Choose **Ava Morgan** and open **Your bids** to claim the ended **Plan the edit for a short product video** auction for $145.
 
 [Feature 005](specs/005-premium-landing/spec.md) adds a photographic homepage, image-led categories, auction discovery, and a seller spotlight. See [artwork](docs/artwork.md) for source prompts and the optimized asset paths.
+
+[Feature 006](specs/006-seller-profiles/spec.md) adds public seller profiles with skills, average buyer ratings, jobs sold, and active offers. Open [Nina's demo profile](http://127.0.0.1:3000/providers/nina) or choose **Edit seller profile** in the workspace to change your own introduction and skills.

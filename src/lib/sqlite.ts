@@ -13,15 +13,26 @@ import {
   type Order,
   type Profile,
   type Pricing,
+  type PublicSellerProfile,
   type Review,
+  type SellerProfileDetails,
 } from "./domain.ts";
-import { seedAuctions, seedListings, seedReviews } from "./seed.ts";
+import {
+  seedAuctions,
+  seedListings,
+  seedReviews,
+  seedSellerSkills,
+} from "./seed.ts";
 import { Identity, transact } from "./identity.ts";
 import type { Confirmation, Payment, Provider } from "./sandbox.ts";
 
 const schema = `
 CREATE TABLE IF NOT EXISTS profiles (
   id TEXT PRIMARY KEY, name TEXT NOT NULL, initials TEXT NOT NULL, plan TEXT NOT NULL, bio TEXT NOT NULL
+) STRICT;
+CREATE TABLE IF NOT EXISTS seller_profile_details (
+  seller TEXT PRIMARY KEY REFERENCES profiles(id),
+  skills TEXT NOT NULL CHECK(json_valid(skills) AND json_type(skills) = 'array')
 ) STRICT;
 CREATE TABLE IF NOT EXISTS listings (
   id TEXT PRIMARY KEY, seller TEXT NOT NULL REFERENCES profiles(id),
@@ -42,6 +53,7 @@ CREATE TABLE IF NOT EXISTS orders (
   CHECK(fee >= 0 AND sellerAmount >= 0), CHECK(attended BETWEEN 0 AND sessions)
 ) STRICT;
 CREATE INDEX IF NOT EXISTS order_capacity ON orders (listing, status);
+CREATE INDEX IF NOT EXISTS seller_order_status ON orders (seller, status);
 CREATE TABLE IF NOT EXISTS listing_archives (
   listing TEXT PRIMARY KEY REFERENCES listings(id), archived TEXT NOT NULL
 ) STRICT;
@@ -192,6 +204,12 @@ export class Marketplace {
       );
       for (const p of demoProfiles)
         profiles.run(p.id, p.name, p.initials, p.plan, p.bio);
+      const insertSkills = this.db.prepare(
+        "INSERT INTO seller_profile_details VALUES (?, ?) ON CONFLICT(seller) DO NOTHING",
+      );
+      for (const [seller, skills] of Object.entries(seedSellerSkills)) {
+        insertSkills.run(seller, JSON.stringify(skills));
+      }
       for (const item of seedListings)
         this.putListing(item.id, item.seller, item, seedPublished);
       this.seedAuctions();
@@ -406,6 +424,104 @@ export class Marketplace {
     return this.db
       .prepare("SELECT * FROM profiles WHERE id = ?")
       .get(id) as unknown as Profile | undefined;
+  }
+
+  private sellerDetails(id: string) {
+    const row = this.db
+      .prepare(
+        `SELECT p.name, p.initials, p.bio, d.skills,
+        EXISTS(SELECT 1 FROM listings l WHERE l.seller = p.id AND l.published <> '') AS isPublic
+      FROM profiles p LEFT JOIN seller_profile_details d ON d.seller = p.id WHERE p.id = ?`,
+      )
+      .get(id) as
+      | {
+          name: string;
+          initials: string;
+          bio: string;
+          skills: string | null;
+          isPublic: number;
+        }
+      | undefined;
+    if (!row) return undefined;
+    return {
+      ...row,
+      skills: JSON.parse(row.skills ?? "[]") as string[],
+      isPublic: Boolean(row.isPublic),
+    };
+  }
+
+  sellerProfileDetails(id: string): SellerProfileDetails | undefined {
+    const details = this.sellerDetails(id);
+    if (details)
+      return {
+        bio: details.bio,
+        skills: details.skills,
+        isPublic: details.isPublic,
+      };
+  }
+
+  sellerPublicProfile(id: string): PublicSellerProfile | undefined {
+    const details = this.sellerDetails(id);
+    if (!details?.isPublic) return undefined;
+    const stats = this.db
+      .prepare(
+        `SELECT count(*) AS jobsSold, avg(r.rating) AS ratingAverage,
+        count(r.rating) AS reviewCount, coalesce(sum(r.demo), 0) AS demoReviewCount
+      FROM orders o LEFT JOIN reviews r ON r.order_id = o.id
+      WHERE o.seller = ? AND o.status IN ('active', 'delivered', 'completed')`,
+      )
+      .get(id) as Pick<
+      PublicSellerProfile,
+      "jobsSold" | "ratingAverage" | "reviewCount" | "demoReviewCount"
+    >;
+    const activeOffers = (
+      this.db
+        .prepare(
+          `${selectListing}
+      WHERE l.seller = ? AND l.state = 'published' AND (auction.ends IS NULL OR auction.ends > ?)
+      ORDER BY l.published DESC, l.id`,
+        )
+        .all(id, this.clock()) as unknown as ListingRow[]
+    ).map(listingFromRow);
+    return {
+      id,
+      name: details.name,
+      initials: details.initials,
+      bio: details.bio,
+      skills: details.skills,
+      demo: demoProfiles.some((profile) => profile.id === id),
+      ...stats,
+      activeOffers,
+    };
+  }
+
+  updateSellerProfile(id: string, bio: string, skillsText: string) {
+    if (bio.length > 500)
+      throw new MarketError("Keep the public introduction to 500 characters.");
+    if (skillsText.length > 512)
+      throw new MarketError("Enter up to 12 skills.");
+    const skills = new Map<string, string>();
+    for (const entry of skillsText.split(/[,\r\n]/)) {
+      const label = entry.trim().replace(/\s+/g, " ");
+      if (label.length > 32)
+        throw new MarketError("Keep each skill to 32 characters.");
+      const key = label.toLowerCase();
+      if (key && !skills.has(key)) skills.set(key, label);
+    }
+    if (skills.size > 12) throw new MarketError("Enter up to 12 skills.");
+    this.transaction(() => {
+      const result = this.db
+        .prepare("UPDATE profiles SET bio = ? WHERE id = ?")
+        .run(bio.trim(), id);
+      if (result.changes === 0)
+        throw new MarketError("Seller profile unavailable.");
+      this.db
+        .prepare(
+          `INSERT INTO seller_profile_details VALUES (?, ?)
+        ON CONFLICT(seller) DO UPDATE SET skills = excluded.skills`,
+        )
+        .run(id, JSON.stringify([...skills.values()]));
+    });
   }
 
   sellerListings(id: string): Listing[] {

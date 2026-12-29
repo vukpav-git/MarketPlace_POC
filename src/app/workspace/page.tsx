@@ -142,6 +142,11 @@ export default async function Workspace({
       )}
       {actor && (
         <>
+          <div className="mb-4">
+            <Link className="button button-outline" href="/workspace/profile">
+              Edit seller profile
+            </Link>
+          </div>
           {bids.length > 0 && (
             <section
               className="workspace-section"

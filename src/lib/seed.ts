@@ -1,5 +1,22 @@
 import type { ListingInput } from "./domain.ts";
 
+export const seedSellerSkills = {
+  nina: ["Design systems", "Figma", "Accessibility", "Editorial illustration"],
+  leo: ["React", "TypeScript", "Web performance", "Front-end architecture"],
+  maya: [
+    "Workflow automation",
+    "AI integration",
+    "Mandarin tutoring",
+    "Coaching",
+  ],
+  sam: [
+    "Video editing",
+    "Technical SEO",
+    "Motion graphics",
+    "Guitar instruction",
+  ],
+};
+
 export const seedListings: (ListingInput & { id: string; seller: string })[] = [
   {
     id: "design-system",
@@ -165,6 +182,24 @@ export const seedReviews = [
     created: "2025-02-26",
     description:
       "The edit gave our footage a clear story and the captions were accurate. The first cut needed a little more breathing room.",
+  },
+  {
+    key: "language-nina",
+    listing: "language",
+    buyer: "nina",
+    rating: 5,
+    created: "2025-03-05",
+    description:
+      "The conversation exercises were well paced. I left with vocabulary I could use right away.",
+  },
+  {
+    key: "gaming-sam",
+    listing: "gaming",
+    buyer: "sam",
+    rating: 4,
+    created: "2025-03-12",
+    description:
+      "The replay notes made it clear what to practice next. A longer final recap would have helped.",
   },
 ];
 

@@ -45,6 +45,24 @@ export interface Profile {
   plan: Plan;
   bio: string;
 }
+export interface SellerProfileDetails {
+  bio: string;
+  skills: string[];
+  isPublic: boolean;
+}
+export interface PublicSellerProfile {
+  id: string;
+  name: string;
+  initials: string;
+  bio: string;
+  skills: string[];
+  demo: boolean;
+  ratingAverage: number | null;
+  reviewCount: number;
+  demoReviewCount: number;
+  jobsSold: number;
+  activeOffers: Listing[];
+}
 export interface ListingInput {
   title: string;
   description: string;

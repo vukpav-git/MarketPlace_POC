@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added public seller profiles with ratings, jobs sold, skills and active offers, plus editable workspace details and seeded seller feedback.
+
 - Redesigned the homepage with original campaign photography, image-led categories and dedicated auction and seller sections.
 
 - Added seven-day service auctions with seller-set minimums, buyer bidding, winner-only simulated checkout and two seeded examples.

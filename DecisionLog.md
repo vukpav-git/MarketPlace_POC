@@ -91,3 +91,11 @@
 - Context: The production build was tracing files in the runtime data directory, including the local database.
 - Decision: Resolve the SQLite path at runtime and explicitly exclude the data directory from Next.js output traces. Preserve the existing local storage location.
 - Evidence: No runtime data entries in the rebuilt output traces. [Next.js output file tracing](https://nextjs.org/docs/app/api-reference/config/next-config-js/output).
+
+### DEC-0012 — Public seller reputation and offer visibility
+
+- Status: Accepted
+- Origin: User requested public seller profiles, average ratings, jobs sold, skills, and active offers.
+- Decision: Show sellers after first publication. Calculate the rating from all individual reviews, including historical offers. Count accepted purchases in active, delivered and completed states as jobs sold. List published fixed-price offers and open auctions.
+- Decision: Keep editable skills separate from account identity. Seed four demo skill lists and two additional order-backed reviews without overwriting existing details.
+- Evidence: [Feature 006](specs/006-seller-profiles/spec.md), profile storage tests and public and owner-edit browser journeys.

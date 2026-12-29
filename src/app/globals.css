@@ -529,15 +529,9 @@ h3 a:hover {
 .seller-panel {
   margin-top: 25px;
 }
-.seller-panel p,
-.profile-panel p {
+.seller-panel p {
   margin: 10px 0;
   color: var(--muted);
-}
-.profile-panel .avatar {
-  margin-bottom: 9px;
-  width: 54px;
-  height: 54px;
 }
 .lead {
   color: var(--muted);

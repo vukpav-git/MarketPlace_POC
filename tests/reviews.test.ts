@@ -101,7 +101,7 @@ test("a registered buyer can review a fulfilled order with a 5 rating", async ()
   }
 });
 
-test("the demo seeds four clearly identified reviews without consuming capacity", () => {
+test("the demo seeds clearly identified reviews without consuming capacity", () => {
   const db = new Marketplace(":memory:");
   try {
     db.seed();
@@ -109,9 +109,9 @@ test("the demo seeds four clearly identified reviews without consuming capacity"
     const catalog = db.catalog({});
     assert.equal(
       catalog.reduce((count, item) => count + item.reviewCount, 0),
-      4,
+      6,
     );
-    assert.equal(catalog.filter((item) => item.reviewCount > 0).length, 3);
+    assert.equal(catalog.filter((item) => item.reviewCount > 0).length, 5);
     assert.equal(
       catalog.find((item) => item.id === "design-system")?.ratingAverage,
       4.5,
