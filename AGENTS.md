@@ -8,5 +8,5 @@
 
 <!-- SPECKIT START -->
 
-Current feature plan: [008 Buyer Workspace](specs/008-buyer-workspace/plan.md).
+Current feature plan: [010 Relay Design System and UX Redesign](specs/010-relay-design-system/plan.md).
 <!-- SPECKIT END -->
