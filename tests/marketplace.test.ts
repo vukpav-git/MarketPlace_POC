@@ -46,6 +46,8 @@ test("catalog seed is repeatable, searchable, and excludes paused listings", () 
 
 test("publication enforces ownership, validation, monthly quota and reactivation", () => fixture(db => {
   db.seed();
+  assert.throws(() => db.publish("leo", listing), /active listing quota/i);
+  db.setListingState("leo", "product-site", "paused");
   const id = db.publish("leo", listing);
   assert.throws(() => db.publish("leo", listing), /quota/i);
   assert.throws(() => db.publish("missing", listing), /profile/i);
@@ -95,3 +97,4 @@ test("cancellation and seed profiles persist through repeated bootstraps", () =>
   db.seed();
   assert.equal(db.orders("ava").find(item => item.id === order)?.status, "cancelled");
 }));
+
