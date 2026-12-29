@@ -8,8 +8,11 @@ import {
   orderChange,
   plans,
   sellerPlanDuration,
+  testCards,
   validateListing,
   type CatalogQuery,
+  type BuyerBid,
+  type BuyerReview,
   type Listing,
   type ListingInput,
   type Order,
@@ -21,9 +24,13 @@ import {
   type Review,
   type SellerProfileDetails,
   type SellerPlanReceipt,
+  type SavedPaymentMethod,
+  type TestCard,
 } from "./domain.ts";
 import {
   seedAuctions,
+  seedBuyerReview,
+  seedEarlierBuyerBids,
   seedListings,
   seedPlanReceipts,
   seedReviews,
@@ -63,6 +70,17 @@ CREATE INDEX IF NOT EXISTS order_capacity ON orders (listing, status);
 CREATE INDEX IF NOT EXISTS seller_order_status ON orders (seller, status);
 CREATE TABLE IF NOT EXISTS order_placements (
   order_id TEXT PRIMARY KEY REFERENCES orders(id), placed INTEGER NOT NULL
+) STRICT;
+CREATE TABLE IF NOT EXISTS buyer_payment_methods (
+  id TEXT PRIMARY KEY, buyer TEXT NOT NULL REFERENCES profiles(id),
+  kind TEXT NOT NULL CHECK(kind IN ('visa', 'mastercard', 'amex')), UNIQUE(buyer, kind)
+) STRICT;
+CREATE TABLE IF NOT EXISTS buyer_wallets (
+  buyer TEXT PRIMARY KEY REFERENCES profiles(id),
+  default_method TEXT REFERENCES buyer_payment_methods(id) ON DELETE SET NULL
+) STRICT;
+CREATE TABLE IF NOT EXISTS order_payment_displays (
+  order_id TEXT PRIMARY KEY REFERENCES orders(id), display TEXT NOT NULL
 ) STRICT;
 CREATE TABLE IF NOT EXISTS seller_plan_receipts (
   id TEXT PRIMARY KEY, seller TEXT NOT NULL REFERENCES profiles(id),
@@ -136,6 +154,7 @@ const orderDetailFields = `${orderFields}, listing,
  (SELECT name FROM profiles WHERE id = orders.buyer) AS buyerName,
  (SELECT name FROM profiles WHERE id = orders.seller) AS sellerName,
  (SELECT placed FROM order_placements WHERE order_id = orders.id) AS placedAt,
+ (SELECT display FROM order_payment_displays WHERE order_id = orders.id) AS paymentDisplay,
  COALESCE((SELECT provider FROM sandbox_payments WHERE id = orders.id AND state = 'paid'),
    CASE WHEN EXISTS(SELECT 1 FROM service_auctions WHERE claimed_order = orders.id) THEN 'auction' ELSE 'simulation' END) AS payment`;
 
@@ -227,6 +246,7 @@ export class Marketplace {
       );
       for (const p of demoProfiles)
         profiles.run(p.id, p.name, p.initials, p.plan, p.bio);
+      this.seedBuyerWallet();
       const receipts = this.db
         .prepare(`INSERT INTO seller_plan_receipts VALUES (?, ?, ?, ?, ?, ?, 1, ?)
         ON CONFLICT(id) DO NOTHING`);
@@ -357,7 +377,41 @@ export class Marketplace {
           Date.parse(review.created) - 7 * 86_400_000,
         );
       }
+      const sample = seedBuyerReview;
+      this.db
+        .prepare(
+          `INSERT INTO reviews (id, order_id, rating, description, created, demo)
+        SELECT ?, id, ?, ?, ?, 1 FROM orders WHERE id = ? AND buyer = ? AND status = 'completed'
+        ON CONFLICT(order_id) DO NOTHING`,
+        )
+        .run(
+          sample.id,
+          sample.rating,
+          sample.description,
+          sample.created,
+          sample.order,
+          sample.buyer,
+        );
     });
+  }
+
+  private seedBuyerWallet() {
+    const wallet = this.db
+      .prepare(
+        "INSERT INTO buyer_wallets VALUES ('ava', NULL) ON CONFLICT(buyer) DO NOTHING",
+      )
+      .run();
+    if (wallet.changes === 0) return;
+    this.db
+      .prepare(
+        "INSERT INTO buyer_payment_methods VALUES ('demo-ava-visa', 'ava', 'visa')",
+      )
+      .run();
+    this.db
+      .prepare(
+        "UPDATE buyer_wallets SET default_method = 'demo-ava-visa' WHERE buyer = 'ava'",
+      )
+      .run();
   }
 
   private seedAuctions() {
@@ -385,6 +439,18 @@ export class Marketplace {
         );
       }
     }
+    const earlier = this.db
+      .prepare(`INSERT INTO auction_bids (listing, buyer, amount, submitted)
+      SELECT listing, ?, ?, submitted - ? FROM auction_bids WHERE listing = ? AND buyer = 'maya' AND amount = 11000
+      ON CONFLICT(listing, amount) DO NOTHING`);
+    for (const offer of seedEarlierBuyerBids) {
+      earlier.run(
+        offer.buyer,
+        offer.amount,
+        offer.millisecondsBefore,
+        offer.listing,
+      );
+    }
   }
 
   reviewableOrder(buyer: string, id: string) {
@@ -411,6 +477,20 @@ export class Marketplace {
         row.listing === null ? null : String(row.listing),
       ]),
     );
+  }
+
+  buyerReviews(buyer: string): BuyerReview[] {
+    const rows = this.db
+      .prepare(
+        `SELECT r.id, r.rating, r.description, r.created, r.demo,
+        o.id AS "order", o.title, CASE WHEN l.state = 'published' THEN l.id END AS publicListing
+      FROM reviews r JOIN orders o ON o.id = r.order_id JOIN listings l ON l.id = o.listing
+      WHERE o.buyer = ? ORDER BY r.created DESC, r.id DESC`,
+      )
+      .all(buyer) as unknown as (Omit<BuyerReview, "demo"> & {
+      demo: number;
+    })[];
+    return rows.map((row) => ({ ...row, demo: Boolean(row.demo) }));
   }
 
   reviews(listing: string): Review[] {
@@ -571,12 +651,108 @@ export class Marketplace {
   }
 
   salesHistory(seller: string, status?: OrderStatus): OrderDetails[] {
+    return this.orderHistory("seller", seller, status);
+  }
+
+  purchaseHistory(buyer: string, status?: OrderStatus): OrderDetails[] {
+    return this.orderHistory("buyer", buyer, status);
+  }
+
+  private orderHistory(
+    role: "buyer" | "seller",
+    actor: string,
+    status?: OrderStatus,
+  ): OrderDetails[] {
     return this.db
       .prepare(
         `SELECT ${orderDetailFields} FROM orders
-      WHERE seller = ? AND (? IS NULL OR status = ?) ORDER BY rowid DESC`,
+      WHERE ${role} = ? AND (? IS NULL OR status = ?) ORDER BY rowid DESC`,
       )
-      .all(seller, status ?? null, status ?? null) as unknown as OrderDetails[];
+      .all(actor, status ?? null, status ?? null) as unknown as OrderDetails[];
+  }
+
+  paymentMethods(buyer: string): SavedPaymentMethod[] {
+    const rows = this.db
+      .prepare(
+        `SELECT m.id, m.kind, m.id = w.default_method AS isDefault
+      FROM buyer_payment_methods m JOIN buyer_wallets w ON w.buyer = m.buyer
+      WHERE m.buyer = ? ORDER BY isDefault DESC, m.rowid`,
+      )
+      .all(buyer) as unknown as (Omit<SavedPaymentMethod, "isDefault"> & {
+      isDefault: number | null;
+    })[];
+    return rows.map((row) => ({ ...row, isDefault: Boolean(row.isDefault) }));
+  }
+
+  saveTestCard(buyer: string, kind: string) {
+    if (!Object.hasOwn(testCards, kind))
+      throw new MarketError("Choose a supported test card.");
+    this.transaction(() => {
+      this.db
+        .prepare(
+          "INSERT INTO buyer_wallets VALUES (?, NULL) ON CONFLICT(buyer) DO NOTHING",
+        )
+        .run(buyer);
+      this.db
+        .prepare(
+          "INSERT INTO buyer_payment_methods VALUES (?, ?, ?) ON CONFLICT(buyer, kind) DO NOTHING",
+        )
+        .run(randomUUID(), buyer, kind);
+      this.selectFirstPayment(buyer);
+    });
+  }
+
+  private selectFirstPayment(buyer: string) {
+    this.db
+      .prepare(
+        `UPDATE buyer_wallets SET default_method = (
+      SELECT id FROM buyer_payment_methods WHERE buyer = ? ORDER BY rowid LIMIT 1)
+      WHERE buyer = ? AND default_method IS NULL`,
+      )
+      .run(buyer, buyer);
+  }
+
+  updateTestCard(buyer: string, method: string, action: string) {
+    this.transaction(() => {
+      if (action === "default") {
+        const found = this.db
+          .prepare(
+            "SELECT id FROM buyer_payment_methods WHERE id = ? AND buyer = ?",
+          )
+          .get(method, buyer);
+        if (!found) throw new MarketError("Payment method unavailable.");
+        this.db
+          .prepare(
+            "UPDATE buyer_wallets SET default_method = ? WHERE buyer = ?",
+          )
+          .run(method, buyer);
+      } else if (action === "remove") {
+        const removed = this.db
+          .prepare(
+            "DELETE FROM buyer_payment_methods WHERE id = ? AND buyer = ?",
+          )
+          .run(method, buyer);
+        if (removed.changes === 0)
+          throw new MarketError("Payment method unavailable.");
+        this.selectFirstPayment(buyer);
+      } else {
+        throw new MarketError("Unknown payment method action.");
+      }
+    });
+  }
+
+  private recordTestPayment(buyer: string, order: string, method?: string) {
+    if (!method) return;
+    const row = this.db
+      .prepare(
+        "SELECT kind FROM buyer_payment_methods WHERE id = ? AND buyer = ?",
+      )
+      .get(method, buyer) as { kind: TestCard } | undefined;
+    if (!row) throw new MarketError("Payment method unavailable.");
+    const { brand, last4 } = testCards[row.kind];
+    this.db
+      .prepare("INSERT INTO order_payment_displays VALUES (?, ?)")
+      .run(order, brand + " ending in " + last4);
   }
 
   orderDetails(actor: string, id: string): OrderDetails | undefined {
@@ -900,12 +1076,12 @@ export class Marketplace {
     return { leading, order: leading ? auction.claimed_order : null };
   }
 
-  auctionBids(buyer: string) {
+  auctionBids(buyer: string): BuyerBid[] {
     const rows = this.db
       .prepare(
         `SELECT l.id AS listing, l.title, a.ends AS endsAt,
         max(b.amount) AS ownBid, (SELECT max(other.amount) FROM auction_bids other WHERE other.listing = l.id) AS highest,
-        a.claimed_order AS claimedOrder
+        a.claimed_order AS claimedOrder, l.state = 'published' AS publicOffer
       FROM auction_bids b JOIN listings l ON l.id = b.listing JOIN service_auctions a ON a.listing = l.id
       WHERE b.buyer = ? GROUP BY l.id ORDER BY a.ends DESC`,
       )
@@ -916,14 +1092,29 @@ export class Marketplace {
       ownBid: number;
       highest: number;
       claimedOrder: string | null;
+      publicOffer: number;
     }[];
     const now = this.clock();
-    return rows.map(({ highest, claimedOrder, ...row }) => ({
+    return rows.map(({ highest, claimedOrder, publicOffer, ...row }) => ({
       ...row,
+      highestBid: highest,
+      publicOffer: Boolean(publicOffer),
       leading: row.ownBid === highest,
       open: row.endsAt > now,
       order: row.ownBid === highest ? claimedOrder : null,
     }));
+  }
+
+  buyerBidHistory(buyer: string) {
+    return this.db
+      .prepare(
+        "SELECT listing, amount, submitted FROM auction_bids WHERE buyer = ? ORDER BY submitted DESC, amount DESC",
+      )
+      .all(buyer) as unknown as {
+      listing: string;
+      amount: number;
+      submitted: number;
+    }[];
   }
 
   placeBid(buyer: string, id: string, amount: number) {
@@ -952,7 +1143,7 @@ export class Marketplace {
     });
   }
 
-  claimAuction(buyer: string, id: string): string {
+  claimAuction(buyer: string, id: string, method?: string): string {
     return this.transaction(() => {
       const item = this.listing(id);
       const auction = this.db
@@ -983,11 +1174,12 @@ export class Marketplace {
           "UPDATE service_auctions SET claimed_order = ? WHERE listing = ?",
         )
         .run(order, id);
+      this.recordTestPayment(buyer, order, method);
       return order;
     });
   }
 
-  checkout(buyer: string, id: string, key: string): string {
+  checkout(buyer: string, id: string, key: string, method?: string): string {
     if (!key.trim() || key.length > 100)
       throw new MarketError("A checkout request key is required.");
     return this.transaction(() => {
@@ -1012,13 +1204,15 @@ export class Marketplace {
         throw new MarketError("You cannot buy your own service.");
       if (listing.available < 1)
         throw new MarketError("This service is at capacity.");
-      return this.createSimulatedOrder(
+      const order = this.createSimulatedOrder(
         buyer,
         listing,
         listing.price,
         this.sellerPlan(listing.seller).commission,
         key,
       );
+      this.recordTestPayment(buyer, order, method);
+      return order;
     });
   }
 

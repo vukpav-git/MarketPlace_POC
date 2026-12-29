@@ -53,7 +53,7 @@ test("seeded seller profiles show active offers and order-backed metrics", () =>
     );
     const maya = db.sellerPublicProfile("maya");
     assert.ok(maya);
-    assert.equal(maya.jobsSold, 2);
+    assert.equal(maya.jobsSold, 3);
     assert.equal(maya.ratingAverage, 4.5);
   } finally {
     db.close();

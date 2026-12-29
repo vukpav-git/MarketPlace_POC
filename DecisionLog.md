@@ -108,3 +108,12 @@
 - Decision: Confirm plan changes using server-owned prices and idempotent local receipts. Paid terms run 30 days and expire to Free. New plan limits apply immediately to new publication, and financial snapshots for accepted orders and published auctions stay fixed.
 - Decision: Seed historical receipts and sample sales without changing current demo entitlements or existing orders. Preserve the dates of new orders and leave older orders without a date if none was recorded.
 - Evidence: [Feature 007](specs/007-seller-commerce/spec.md), seller commerce tests and seller and buyer browser journeys.
+
+### DEC-0014 — Buyer history and simulated wallet
+
+- Status: Accepted
+- Origin: User requested buyer registration, saved payment methods, bidding and purchase history, reviews, scores and demo data.
+- Decision: Use the existing local account and simulated MFA flow with allowlisted buyer routes. Scope buyer data by active profile and derive the average score from reviews that profile submitted.
+- Decision: Keep saved methods to predefined test cards. Store fixture IDs on the buyer wallet and snapshot the display label on simulated purchases so receipts remain readable after removal.
+- Decision: Backfill sample activity into Ava's existing demo profile using stable identifiers. Initialize her wallet only once so card removal persists across restarts.
+- Evidence: [Feature 008](specs/008-buyer-workspace/spec.md), ownership and wallet tests, and mobile and registration browser flows.

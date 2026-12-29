@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added a buyer dashboard with registration, personal bid and purchase history, submitted reviews and scores, and saved test cards for simulated checkout.
+
 - Expanded public seller storefronts and added a seller dashboard, simulated plan checkout, receipts, sales history and private order details.
 
 - Added public seller profiles with ratings, jobs sold, skills and active offers, plus editable workspace details and seeded seller feedback.

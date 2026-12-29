@@ -98,7 +98,10 @@ test("seller history is private and buyer purchase details omit seller earnings"
     .getByRole("link", { name: "Order details" })
     .click();
   await expect(
-    page.getByRole("heading", { name: "Build a fast, modern product website" }),
+    page.getByRole("heading", {
+      name: "Build a fast, modern product website",
+      level: 1,
+    }),
   ).toBeVisible();
   await expect(page.getByText("Seller share", { exact: true })).toHaveCount(0);
   const unauthorized = await page.goto(

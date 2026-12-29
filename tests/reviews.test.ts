@@ -109,7 +109,7 @@ test("the demo seeds clearly identified reviews without consuming capacity", () 
     const catalog = db.catalog({});
     assert.equal(
       catalog.reduce((count, item) => count + item.reviewCount, 0),
-      6,
+      7,
     );
     assert.equal(catalog.filter((item) => item.reviewCount > 0).length, 5);
     assert.equal(

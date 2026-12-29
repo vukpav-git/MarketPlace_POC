@@ -28,6 +28,20 @@ export const seedSales = [
     status: "delivered",
     date: "2025-03-17",
   },
+  {
+    id: "demo-purchase-ava-language",
+    listing: "language",
+    buyer: "ava",
+    status: "delivered",
+    date: "2025-03-20",
+  },
+  {
+    id: "demo-purchase-ava-video",
+    listing: "launch-film",
+    buyer: "ava",
+    status: "cancelled",
+    date: "2025-03-22",
+  },
 ] satisfies {
   id: string;
   listing: string;
@@ -35,6 +49,31 @@ export const seedSales = [
   status: OrderStatus;
   date: string;
 }[];
+
+export const seedBuyerReview = {
+  id: "sample-ava-website",
+  order: "demo-sale-leo-completed",
+  buyer: "ava",
+  rating: 4,
+  description:
+    "The website handover was easy to follow and the mobile pages looked great.",
+  created: "2025-03-23",
+};
+
+export const seedEarlierBuyerBids = [
+  {
+    listing: "auction-accessibility",
+    buyer: "ava",
+    amount: 9000,
+    millisecondsBefore: 30_000,
+  },
+  {
+    listing: "auction-accessibility",
+    buyer: "ava",
+    amount: 10000,
+    millisecondsBefore: 10_000,
+  },
+];
 
 export const seedSellerSkills = {
   nina: ["Design systems", "Figma", "Accessibility", "Editorial illustration"],

@@ -30,7 +30,9 @@ export default async function OrderPage({
     <div className="frame interior commerce commerce-narrow">
       <Link
         className="text-link back"
-        href={selling ? "/workspace/selling/sales" : "/workspace#order-" + id}
+        href={
+          selling ? "/workspace/selling/sales" : "/workspace/buying/purchases"
+        }
       >
         <ArrowLeft size={16} />{" "}
         {selling ? "Selling history" : "Back to purchases"}
@@ -58,7 +60,12 @@ export default async function OrderPage({
           )}
           <div>
             <dt>Payment method</dt>
-            <dd>{paymentNames[order.payment]}</dd>
+            <dd>
+              {paymentNames[order.payment]}
+              {!selling && order.paymentDisplay && (
+                <> · {order.paymentDisplay}</>
+              )}
+            </dd>
           </div>
           <div>
             <dt>Agreed total</dt>

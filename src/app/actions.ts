@@ -79,7 +79,11 @@ export async function claimAuction(form: FormData) {
   if (!buyer) redirect(workspace);
   let order: string;
   try {
-    order = marketplace().claimAuction(buyer.id, id);
+    order = marketplace().claimAuction(
+      buyer.id,
+      id,
+      field(form, "paymentMethod"),
+    );
   } catch (error) {
     if (!isMarketError(error)) throw error;
     redirect(path + "?error=" + encodeURIComponent(error.message));
@@ -104,7 +108,12 @@ export async function buyListing(form: FormData) {
   if (!actor) redirect(workspace);
   let order: string;
   try {
-    order = marketplace().checkout(actor.id, id, field(form, "key"));
+    order = marketplace().checkout(
+      actor.id,
+      id,
+      field(form, "key"),
+      field(form, "paymentMethod"),
+    );
   } catch (error) {
     if (!isMarketError(error)) throw error;
     redirect("/services/" + id + "?error=" + encodeURIComponent(error.message));
@@ -113,7 +122,17 @@ export async function buyListing(form: FormData) {
 }
 
 export async function changeOrder(form: FormData) {
-  await mutation(workspace, workspace + "?notice=order", (actor) => {
-    marketplace().updateOrder(actor, field(form, "id"), field(form, "action"));
-  });
+  const buying = field(form, "origin") === "buyer";
+  const path = buying ? "/workspace/buying/purchases" : workspace;
+  await mutation(
+    path,
+    path + (buying ? "?notice=updated" : "?notice=order"),
+    (actor) => {
+      marketplace().updateOrder(
+        actor,
+        field(form, "id"),
+        field(form, "action"),
+      );
+    },
+  );
 }

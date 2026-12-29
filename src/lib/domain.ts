@@ -138,6 +138,34 @@ export interface OrderDetails extends Order {
   sellerName: string;
   placedAt: number | null;
   payment: "simulation" | "auction" | "stripe" | "paypal";
+  paymentDisplay: string | null;
+}
+export interface BuyerReview extends Omit<Review, "author"> {
+  order: string;
+  title: string;
+  publicListing: string | null;
+}
+export interface BuyerBid {
+  listing: string;
+  title: string;
+  endsAt: number;
+  ownBid: number;
+  highestBid: number;
+  open: boolean;
+  leading: boolean;
+  publicOffer: boolean;
+  order: string | null;
+}
+export const testCards = {
+  visa: { brand: "Visa", last4: "4242" },
+  mastercard: { brand: "Mastercard", last4: "4444" },
+  amex: { brand: "American Express", last4: "0005" },
+} as const;
+export type TestCard = keyof typeof testCards;
+export interface SavedPaymentMethod {
+  id: string;
+  kind: TestCard;
+  isDefault: boolean;
 }
 
 export const demoProfiles = [

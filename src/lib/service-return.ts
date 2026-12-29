@@ -11,6 +11,13 @@ export function withServiceReturn(path: string, value?: string) {
 }
 
 export function marketplaceReturn(value?: string) {
+  if (
+    value &&
+    /^\/workspace\/buying(?:\/(?:bids|purchases|reviews|payments))?$/.test(
+      value,
+    )
+  )
+    return value;
   const plan = value?.match(/^\/workspace\/selling\/plans\/([A-Za-z]+)$/)?.[1];
   if (plan && isPlan(plan)) return value;
   return serviceReturn(value);

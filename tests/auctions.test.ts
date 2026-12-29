@@ -114,8 +114,8 @@ test("open and closed examples are seeded idempotently without exposing bidder i
     const open = db.listing("auction-accessibility");
     const closed = db.listing("auction-video");
     db.seed();
-    assert.equal(open?.auction?.bidCount, 1);
-    assert.equal(db.listing("auction-accessibility")?.auction?.bidCount, 1);
+    assert.equal(open?.auction?.bidCount, 3);
+    assert.equal(db.listing("auction-accessibility")?.auction?.bidCount, 3);
     assert.equal(closed?.auction?.bidCount, 2);
     assert.equal(db.auctionViewer("ava", "auction-video")?.leading, true);
     assert.equal(db.auctionViewer("leo", "auction-video")?.leading, false);

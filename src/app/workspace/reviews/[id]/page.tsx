@@ -10,27 +10,33 @@ export default async function ReviewPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ error?: string }>;
+  searchParams: Promise<{ error?: string; origin?: string }>;
 }) {
   const { id } = await params;
+  const { error, origin } = await searchParams;
+  const buying = origin === "buyer";
   const actor = await persona();
   if (!actor) redirect("/workspace");
   const db = marketplace();
   const order = db.reviewableOrder(actor.id, id);
   if (!order) {
-    if (db.reviewedOrders(actor.id).has(id)) redirect("/workspace#order-" + id);
+    if (db.reviewedOrders(actor.id).has(id))
+      redirect(buying ? "/workspace/buying/reviews" : "/workspace#order-" + id);
     notFound();
   }
-  const { error } = await searchParams;
   return (
     <div className="frame interior editor">
-      <Link className="text-link back" href={"/workspace#order-" + id}>
-        Back to order
+      <Link
+        className="text-link back"
+        href={buying ? "/workspace/buying/purchases" : "/workspace#order-" + id}
+      >
+        {buying ? "Back to purchases" : "Back to order"}
       </Link>
       <h1>Write a review</h1>
       <p className="lead">{order.title}</p>
       <form className="panel listing-form" action={postReview}>
         <input type="hidden" name="order" value={id} />
+        {buying && <input type="hidden" name="origin" value="buyer" />}
         {error && (
           <p className="alert error form-wide" role="alert">
             {error.slice(0, 280)}

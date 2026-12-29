@@ -8,6 +8,7 @@ export async function postReview(form: FormData) {
   const actor = await persona();
   if (!actor) redirect("/workspace");
   const order = String(form.get("order") ?? "");
+  const buying = form.get("origin") === "buyer";
   if (!/^[a-z0-9-]{1,80}$/.test(order)) redirect("/workspace");
   try {
     marketplace().submitReview(
@@ -22,8 +23,13 @@ export async function postReview(form: FormData) {
       "/workspace/reviews/" +
         order +
         "?error=" +
-        encodeURIComponent(error.message),
+        encodeURIComponent(error.message) +
+        (buying ? "&origin=buyer" : ""),
     );
   }
-  redirect("/workspace?notice=review#order-" + order);
+  redirect(
+    buying
+      ? "/workspace/buying/reviews?notice=posted"
+      : "/workspace?notice=review#order-" + order,
+  );
 }

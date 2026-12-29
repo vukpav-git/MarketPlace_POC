@@ -66,6 +66,11 @@ export default async function Workspace({
               : "Choose a sample profile to buy, sell or track services."}
           </p>
         </div>
+        {!actor && !returnTo && (
+          <Link className="button button-outline" href="/workspace/buying">
+            Buyer dashboard
+          </Link>
+        )}
         {actor && (
           <Link className="button button-primary" href="/workspace/new">
             <Plus size={18} /> Publish a service
@@ -103,7 +108,10 @@ export default async function Workspace({
           >
             Sign in
           </Link>
-          <Link className="text-link" href="/account?mode=buyer">
+          <Link
+            className="text-link"
+            href={withMarketplaceReturn("/account?mode=buyer", returnTo)}
+          >
             Create buyer account
           </Link>
         </form>
@@ -147,6 +155,9 @@ export default async function Workspace({
       {actor && (
         <>
           <div className="mb-4 flex flex-wrap gap-2">
+            <Link className="button button-outline" href="/workspace/buying">
+              Buyer dashboard
+            </Link>
             <Link className="button button-primary" href="/workspace/selling">
               Seller dashboard
             </Link>

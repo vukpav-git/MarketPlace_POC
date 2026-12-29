@@ -6,8 +6,10 @@ import {
   type AuctionSummary,
   type Listing,
   type Profile,
+  type SavedPaymentMethod,
 } from "../lib/domain";
 import { claimAuction, placeAuctionBid } from "./actions";
+import { TestPaymentPicker } from "./test-payment-picker";
 
 const deadline = new Intl.DateTimeFormat("en", {
   dateStyle: "medium",
@@ -22,6 +24,7 @@ export function AuctionBooking({
   viewer,
   error,
   accepted,
+  methods,
 }: {
   listing: Listing;
   auction: AuctionSummary;
@@ -29,6 +32,7 @@ export function AuctionBooking({
   viewer?: { leading: boolean; order: string | null };
   error?: string;
   accepted: boolean;
+  methods: SavedPaymentMethod[];
 }) {
   const open = auctionIsOpen(auction);
   const owner = buyer?.id === listing.seller;
@@ -138,6 +142,7 @@ export function AuctionBooking({
           ) : (
             <form action={claimAuction} className="mt-2">
               <input type="hidden" name="id" value={listing.id} />
+              <TestPaymentPicker methods={methods} />
               <button className="button button-primary w-full">
                 Claim with simulated payment
               </button>

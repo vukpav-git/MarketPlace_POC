@@ -22,6 +22,7 @@ import { ServiceArt } from "../../catalog";
 import { ServiceReviews } from "../../reviews";
 import { AuctionBooking } from "../../auction";
 import { withServiceReturn } from "../../../lib/service-return";
+import { TestPaymentPicker } from "../../test-payment-picker";
 
 export default async function ServicePage({
   params,
@@ -87,6 +88,7 @@ export default async function ServicePage({
               }
               error={error}
               accepted={notice === "bid"}
+              methods={buyer ? marketplace().paymentMethods(buyer.id) : []}
             />
           ) : (
             <>
@@ -124,6 +126,9 @@ export default async function ServicePage({
                   <form action={buyListing}>
                     <input type="hidden" name="id" value={item.id} />
                     <input type="hidden" name="key" value={randomUUID()} />
+                    <TestPaymentPicker
+                      methods={marketplace().paymentMethods(buyer.id)}
+                    />
                     <button
                       className="button button-primary w-full"
                       type="submit"
