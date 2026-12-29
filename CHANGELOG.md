@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Redesigned the homepage with original campaign photography, image-led categories and dedicated auction and seller sections.
+
 - Added seven-day service auctions with seller-set minimums, buyer bidding, winner-only simulated checkout and two seeded examples.
 
 - Added buyer registration from service pages, written 1–5 reviews for completed purchases, and four labeled example reviews.

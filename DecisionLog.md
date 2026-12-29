@@ -76,3 +76,18 @@
 - Decision: The winning buyer explicitly claims through local simulated checkout. Keep published terms immutable, retain the publication in monthly quota history and release its active slot at close.
 - Trade-offs: A declined or unclaimed award remains with the winner. Bid withdrawal, automatic charging, provider-based auction checkout and automatic reassignment are outside Feature 004.
 - Evidence: [Feature 004](specs/004-service-auctions/spec.md), SQLite concurrency tests and browser auction journeys.
+
+### DEC-0010 — Art direction and discovery on the homepage
+
+- Status: Accepted
+- Origin: User requested a premium, image-rich landing page.
+- Decision: Give Relay a photographic campaign hero, six image-led category links, a dedicated auction section and a seller spotlight. Keep search in the hero and retain the catalog's URL-based discovery controls.
+- Decision: Store locally generated WebP assets and keep marketplace labels and content as accessible HTML. Use category imagery for services without custom artwork.
+- Evidence: [Feature 005](specs/005-premium-landing/spec.md), [ImageGen prompts](docs/artwork.md) and browser checks on desktop and mobile.
+
+### DEC-0011 — Keep local state out of deployment traces
+
+- Status: Accepted
+- Context: The production build was tracing files in the runtime data directory, including the local database.
+- Decision: Resolve the SQLite path at runtime and explicitly exclude the data directory from Next.js output traces. Preserve the existing local storage location.
+- Evidence: No runtime data entries in the rebuilt output traces. [Next.js output file tracing](https://nextjs.org/docs/app/api-reference/config/next-config-js/output).

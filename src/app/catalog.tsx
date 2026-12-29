@@ -1,15 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import {
-  ArrowUpRight,
-  AudioLines,
-  Braces,
-  Clock3,
-  GraduationCap,
-  Megaphone,
-  Palette,
-  Sparkles,
-} from "lucide-react";
+import { ArrowUpRight, Clock3 } from "lucide-react";
 import {
   auctionIsOpen,
   categories,
@@ -19,36 +10,35 @@ import {
 } from "../lib/domain";
 import { ServiceRating } from "./reviews";
 
-export const categoryIcons = {
-  development: Braces,
-  design: Palette,
-  ai: Sparkles,
-  video: AudioLines,
-  marketing: Megaphone,
-  learning: GraduationCap,
+export const categoryArt: Record<Category, string> = {
+  development: "/images/landing/development.webp",
+  design: "/images/landing/design.webp",
+  ai: "/images/landing/automation.webp",
+  video: "/images/landing/video.webp",
+  marketing: "/images/landing/marketing.webp",
+  learning: "/images/landing/learning.webp",
 };
 
 const artworks: Record<string, string> = {
   "design-system": "/images/design.webp",
   workflow: "/images/automation.webp",
   "product-site": "/images/development.webp",
+  gaming: "/images/landing/gameplay-coaching.webp",
+  language: "/images/landing/mandarin-lessons.webp",
+  illustration: "/images/landing/editorial-illustration.webp",
+  "auction-video": "/images/landing/video-planning.webp",
 };
 
 export function ServiceArt({ listing }: { listing: Listing }) {
-  const image = artworks[listing.id];
-  const Icon = categoryIcons[listing.category];
+  const image = artworks[listing.id] ?? categoryArt[listing.category];
   return (
     <div className={`service-art tone-${listing.category}`}>
-      {image ? (
-        <Image
-          src={image}
-          alt=""
-          fill
-          sizes="(max-width: 560px) 92vw, (max-width: 880px) 45vw, 380px"
-        />
-      ) : (
-        <Icon className="art-icon" size={68} strokeWidth={1.25} />
-      )}
+      <Image
+        src={image}
+        alt=""
+        fill
+        sizes="(max-width: 540px) 94vw, (max-width: 760px) 46vw, (max-width: 1100px) 42vw, 520px"
+      />
     </div>
   );
 }

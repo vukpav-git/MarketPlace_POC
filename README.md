@@ -52,3 +52,5 @@ The [enterprise brief status](docs/enterprise-brief-status.md) maps the POC and 
 [Feature 004](specs/004-service-auctions/spec.md) adds seven-day auctions. Select **Seven-day auction** when publishing and set the minimum selling price. Each bid must reach the minimum and exceed the current highest bid. The winner claims one service at their bid price using simulated checkout.
 
 For a demo, open **Review a portfolio for accessibility** to place a bid. Choose **Ava Morgan** and open **Your bids** to claim the ended **Plan the edit for a short product video** auction for $145.
+
+[Feature 005](specs/005-premium-landing/spec.md) adds a photographic homepage, image-led categories, auction discovery, and a seller spotlight. See [artwork](docs/artwork.md) for source prompts and the optimized asset paths.

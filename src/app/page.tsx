@@ -1,9 +1,10 @@
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowDownRight, ArrowRight, Search } from "lucide-react";
+import { ArrowDownRight, ArrowRight, ArrowUpRight, Search } from "lucide-react";
 import { categories, type Category } from "../lib/domain";
 import { marketplace } from "../lib/server";
-import { categoryIcons, categoryLink, ServiceCard } from "./catalog";
+import { categoryArt, categoryLink, ServiceCard } from "./catalog";
+import "./landing.css";
 
 export const dynamic = "force-dynamic";
 const groups = Object.entries(categories) as [Category, string][];
@@ -24,35 +25,41 @@ export default async function Home({
   const sort = typeof query.sort === "string" ? query.sort : "";
   const category = groups.find(([key]) => key === query.category)?.[0];
   const listings = marketplace().catalog({ q, category, sort });
-  const filtered = Boolean(q || category);
+  const browsing = Boolean(q || category || sort);
+  const auctions = browsing
+    ? []
+    : listings.filter((listing) => listing.auction);
+  const featured = browsing
+    ? listings
+    : listings.filter((listing) => listing.featured && !listing.auction);
+  const additional = browsing
+    ? []
+    : listings.filter((listing) => !listing.featured && !listing.auction);
+
   return (
-    <>
-      <section className="frame hero-wrap" aria-labelledby="hero-title">
-        <div className="hero">
+    <div className="landing">
+      <section className="landing-hero" aria-labelledby="hero-title">
+        <div className="landing-hero-media">
           <Image
-            className="hero-image"
-            src="/images/hero.webp"
+            src="/images/landing/studio-hero.webp"
             alt=""
             fill
-            sizes="(max-width: 1250px) 96vw, 1232px"
+            sizes="100vw"
             preload
+            data-testid="landing-hero-art"
           />
-          <div className="hero-shade" />
-          <div className="hero-content">
-            <p className="hero-tag">
-              <span /> Digital services marketplace
-            </p>
+        </div>
+        <div className="frame landing-hero-inner">
+          <div className="landing-hero-copy">
             <h1 id="hero-title">
-              Find your next
-              <br />
-              <em>expert.</em>
+              Make good <em>work happen.</em>
             </h1>
-            <p className="hero-description">
-              Work with independent specialists in design, development, AI and
-              more.
+            <p>
+              Find independent specialists for your next project, from design
+              and development to AI and beyond.
             </p>
-            <form action="/#services" className="search">
-              <Search size={20} />
+            <form action="/#services" className="landing-search">
+              <Search size={20} aria-hidden="true" />
               <label htmlFor="search" className="sr-only">
                 Search services
               </label>
@@ -64,43 +71,50 @@ export default async function Home({
                 placeholder="Try design system or AI automation"
               />
               <button type="submit">
-                Search <ArrowRight size={17} />
+                Search <ArrowRight size={17} aria-hidden="true" />
               </button>
             </form>
           </div>
         </div>
       </section>
+
       <section
-        className="frame catalog-section"
+        className="frame landing-categories"
         aria-labelledby="categories-heading"
       >
         <div className="section-head">
           <h2 id="categories-heading">Browse by category</h2>
           <Link className="text-link" href={categoryLink()}>
-            All services <ArrowDownRight size={16} />
+            All services <ArrowDownRight size={17} aria-hidden="true" />
           </Link>
         </div>
-        <div className="category-grid">
-          {groups.map(([key, label]) => {
-            const Icon = categoryIcons[key];
-            return (
-              <Link
-                key={key}
-                href={categoryLink(key, undefined, sort)}
-                className="category-tile"
-                aria-current={category === key ? "true" : undefined}
-              >
-                <span className={`category-icon tone-${key}`}>
-                  <Icon size={20} strokeWidth={1.8} />
-                </span>
-                <span>{label}</span>
-              </Link>
-            );
-          })}
+        <div className="landing-category-grid">
+          {groups.map(([key, label]) => (
+            <Link
+              key={key}
+              href={categoryLink(key, undefined, sort)}
+              className="landing-category"
+              aria-current={category === key ? "true" : undefined}
+            >
+              <div className="landing-category-photo">
+                <Image
+                  src={categoryArt[key]}
+                  alt=""
+                  fill
+                  sizes="(max-width: 540px) 46vw, (max-width: 970px) 30vw, 190px"
+                />
+              </div>
+              <span className="landing-category-label">
+                {label}
+                <ArrowUpRight size={15} aria-hidden="true" />
+              </span>
+            </Link>
+          ))}
         </div>
       </section>
+
       <section
-        className="frame catalog-section services-section"
+        className="frame landing-catalog landing-section"
         id="services"
         aria-labelledby="services-heading"
       >
@@ -116,9 +130,9 @@ export default async function Home({
                     : "Featured services"}
             </h2>
             <p>
-              {filtered || sort
+              {browsing
                 ? `${listings.length} ${listings.length === 1 ? "service" : "services"}`
-                : "Explore sample projects from independent specialists."}
+                : "A selection of services from the Relay marketplace."}
             </p>
           </div>
           <form className="sort" action="/#services">
@@ -138,37 +152,84 @@ export default async function Home({
           </form>
         </div>
         {listings.length ? (
-          <>
-            <div className="service-grid">
-              {(filtered || sort
-                ? listings
-                : listings.filter((listing) => listing.featured)
-              ).map((listing) => (
-                <ServiceCard key={listing.id} listing={listing} />
-              ))}
-            </div>
-            {!filtered && !sort && (
-              <>
-                <h2 className="more-heading">More to explore</h2>
-                <div className="service-grid">
-                  {listings
-                    .filter((listing) => !listing.featured)
-                    .map((listing) => (
-                      <ServiceCard key={listing.id} listing={listing} />
-                    ))}
-                </div>
-              </>
-            )}
-          </>
+          <div className="service-grid">
+            {featured.map((listing) => (
+              <ServiceCard key={listing.id} listing={listing} />
+            ))}
+          </div>
         ) : (
           <div className="empty">
             <p>No services match your search.</p>
             <Link className="text-link" href={categoryLink()}>
-              Clear filters <ArrowRight size={16} />
+              Clear filters <ArrowRight size={16} aria-hidden="true" />
             </Link>
           </div>
         )}
       </section>
-    </>
+
+      {auctions.length > 0 && (
+        <section
+          className="frame landing-auctions landing-catalog"
+          aria-labelledby="auctions-heading"
+        >
+          <div className="landing-auctions-intro">
+            <h2 id="auctions-heading">Bid on a service</h2>
+            <p>
+              Explore seven-day auctions, see the highest bid, and place your
+              own while bidding is open.
+            </p>
+          </div>
+          <div className="service-grid">
+            {auctions.map((listing) => (
+              <ServiceCard key={listing.id} listing={listing} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {additional.length > 0 && (
+        <section
+          className="frame landing-section landing-catalog"
+          aria-labelledby="more-heading"
+        >
+          <div className="section-head">
+            <h2 id="more-heading">More to explore</h2>
+          </div>
+          <div className="service-grid">
+            {additional.map((listing) => (
+              <ServiceCard key={listing.id} listing={listing} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {!browsing && (
+        <section
+          className="frame landing-seller landing-section"
+          aria-labelledby="seller-heading"
+        >
+          <div className="landing-seller-panel">
+            <div className="landing-seller-media">
+              <Image
+                src="/images/landing/seller-studio.webp"
+                alt=""
+                fill
+                sizes="(max-width: 760px) 94vw, 52vw"
+              />
+            </div>
+            <div className="landing-seller-copy">
+              <h2 id="seller-heading">Sell on Relay.</h2>
+              <p>
+                Set your terms, publish your service, and give clients a place
+                to find your work.
+              </p>
+              <Link className="button" href="/workspace/new">
+                Publish a service <ArrowUpRight size={17} aria-hidden="true" />
+              </Link>
+            </div>
+          </div>
+        </section>
+      )}
+    </div>
   );
 }
