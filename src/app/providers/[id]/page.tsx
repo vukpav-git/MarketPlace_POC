@@ -1,8 +1,9 @@
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import Image from "next/image";
+import { ArrowLeft, Star } from "lucide-react";
 import { notFound } from "next/navigation";
 import { marketplace } from "../../../lib/server";
-import { ServiceCard } from "../../catalog";
+import { categoryArt, ServiceCard } from "../../catalog";
 import "../seller-profile.css";
 
 const counts = new Intl.NumberFormat("en-US");
@@ -15,13 +16,28 @@ export default async function Provider({
   const { id } = await params;
   const seller = marketplace().sellerPublicProfile(id);
   if (!seller) notFound();
+  const specialty = (
+    seller.activeOffers.find((offer) => offer.featured) ??
+    seller.activeOffers[0]
+  )?.category;
+  const feedback = marketplace().sellerReviews(id);
 
   return (
     <div className="frame interior seller-public">
       <Link className="text-link back" href="/#services">
         <ArrowLeft size={16} /> Back to services
       </Link>
-      <header className="seller-public-hero">
+      <header className="seller-public-hero" data-specialty={specialty}>
+        {specialty && (
+          <div className="seller-storefront-art">
+            <Image
+              src={categoryArt[specialty]}
+              alt=""
+              fill
+              sizes="(max-width: 760px) 90vw, 60vw"
+            />
+          </div>
+        )}
         <div className="seller-identity">
           <span className="avatar" aria-hidden="true">
             {seller.initials}
@@ -89,6 +105,36 @@ export default async function Provider({
           )}
         </section>
       </div>
+      <section
+        className="seller-feedback workspace-section"
+        aria-labelledby="seller-feedback-heading"
+      >
+        <div className="section-head">
+          <h2 id="seller-feedback-heading">Buyer feedback</h2>
+        </div>
+        {feedback.length ? (
+          <div className="seller-feedback-grid">
+            {feedback.map((review) => (
+              <article className="panel seller-feedback-card" key={review.id}>
+                <div className="flex items-center gap-2">
+                  <Star
+                    className="text-amber-500"
+                    fill="currentColor"
+                    size={16}
+                    aria-hidden="true"
+                  />
+                  <strong>{review.rating} out of 5</strong>
+                  {review.demo && <span className="pill">Demo review</span>}
+                </div>
+                <blockquote>{review.description}</blockquote>
+                <p className="muted">{review.author}</p>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <p className="empty">No buyer feedback yet.</p>
+        )}
+      </section>
     </div>
   );
 }

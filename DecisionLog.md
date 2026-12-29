@@ -99,3 +99,12 @@
 - Decision: Show sellers after first publication. Calculate the rating from all individual reviews, including historical offers. Count accepted purchases in active, delivered and completed states as jobs sold. List published fixed-price offers and open auctions.
 - Decision: Keep editable skills separate from account identity. Seed four demo skill lists and two additional order-backed reviews without overwriting existing details.
 - Evidence: [Feature 006](specs/006-seller-profiles/spec.md), profile storage tests and public and owner-edit browser journeys.
+
+### DEC-0013 — Simulated seller plans and private order history
+
+- Status: Accepted
+- Origin: User requested richer seller pages, plan checkout, offer posting, purchase details, selling history and demo data.
+- Decision: Add seller storefront artwork and buyer feedback. Keep financial history in a private dashboard and allow only the buyer or seller to read an order. Show the seller share and commission only to the seller.
+- Decision: Confirm plan changes using server-owned prices and idempotent local receipts. Paid terms run 30 days and expire to Free. New plan limits apply immediately to new publication, and financial snapshots for accepted orders and published auctions stay fixed.
+- Decision: Seed historical receipts and sample sales without changing current demo entitlements or existing orders. Preserve the dates of new orders and leave older orders without a date if none was recorded.
+- Evidence: [Feature 007](specs/007-seller-commerce/spec.md), seller commerce tests and seller and buyer browser journeys.

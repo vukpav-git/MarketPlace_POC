@@ -225,6 +225,41 @@
 .landing-catalog .service-card:hover {
   border-color: var(--focus);
 }
+.landing-provider-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(10px, 2vw, 22px);
+}
+.landing-provider {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--tone);
+}
+.landing-provider:hover {
+  border-color: var(--focus);
+}
+.landing-provider-art {
+  position: relative;
+  aspect-ratio: 2.2;
+}
+.landing-provider-art img {
+  object-fit: cover;
+}
+.landing-provider-copy {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: clamp(12px, 2vw, 21px);
+}
+.landing-provider-copy p {
+  color: var(--muted);
+}
+.landing-provider-copy svg {
+  flex: none;
+  color: var(--accent);
+}
 
 .landing-catalog .service-card:hover {
   transform: translateY(-3px);
@@ -342,6 +377,9 @@
 }
 
 @media (max-width: 540px) {
+  .landing-provider-grid {
+    grid-template-columns: 1fr;
+  }
   .landing-categories h2 {
     font-size: clamp(1.55rem, 6.45vw, 1.85rem);
   }

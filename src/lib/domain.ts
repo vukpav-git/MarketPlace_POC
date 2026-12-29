@@ -15,6 +15,18 @@ export const plans = {
   Platinum: { monthly: 100, quota: 10, commission: 20 },
 } as const;
 export type Plan = keyof typeof plans;
+export const sellerPlanDuration = 30 * 24 * 60 * 60 * 1000;
+export function isPlan(value: string): value is Plan {
+  return Object.hasOwn(plans, value);
+}
+export interface SellerPlanReceipt {
+  id: string;
+  plan: Plan;
+  amount: number;
+  created: number;
+  endsAt: number | null;
+  demo: boolean;
+}
 
 export const models = [
   "Fixed price",
@@ -37,6 +49,14 @@ export function auctionIsOpen(auction: AuctionSummary) {
   return auction.endsAt > Date.now();
 }
 export type OrderStatus = "active" | "delivered" | "completed" | "cancelled";
+export function isOrderStatus(value: string): value is OrderStatus {
+  return (
+    value === "active" ||
+    value === "delivered" ||
+    value === "completed" ||
+    value === "cancelled"
+  );
+}
 
 export interface Profile {
   id: string;
@@ -111,6 +131,13 @@ export interface CatalogQuery {
   q?: string;
   category?: string;
   sort?: string;
+}
+export interface OrderDetails extends Order {
+  listing: string;
+  buyerName: string;
+  sellerName: string;
+  placedAt: number | null;
+  payment: "simulation" | "auction" | "stripe" | "paypal";
 }
 
 export const demoProfiles = [

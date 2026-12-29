@@ -1,7 +1,10 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { accountId } from "../../lib/server";
-import { serviceReturn, withServiceReturn } from "../../lib/service-return";
+import {
+  marketplaceReturn,
+  withMarketplaceReturn,
+} from "../../lib/service-return";
 import { startAccount } from "./actions";
 
 export const metadata = { title: "Account" };
@@ -12,7 +15,7 @@ export default async function Account({
   searchParams: Promise<{ mode?: string; error?: string; returnTo?: string }>;
 }) {
   const { mode, error, returnTo } = await searchParams;
-  if (await accountId()) redirect(serviceReturn(returnTo) ?? "/workspace");
+  if (await accountId()) redirect(marketplaceReturn(returnTo) ?? "/workspace");
   const buyer = mode === "buyer";
   const register = buyer || mode === "register";
   return (
@@ -38,7 +41,7 @@ export default async function Account({
         <input
           type="hidden"
           name="returnTo"
-          value={serviceReturn(returnTo) ?? ""}
+          value={marketplaceReturn(returnTo) ?? ""}
         />
         {error && (
           <p className="alert error form-wide" role="alert">
@@ -85,7 +88,7 @@ export default async function Account({
         </div>
         <Link
           className="text-link form-wide"
-          href={withServiceReturn(
+          href={withMarketplaceReturn(
             register
               ? "/account"
               : returnTo

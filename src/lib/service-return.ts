@@ -1,3 +1,5 @@
+import { isPlan } from "./domain.ts";
+
 export function serviceReturn(value?: string) {
   return value && /^\/services\/[a-z0-9-]{1,80}$/.test(value)
     ? value
@@ -5,7 +7,20 @@ export function serviceReturn(value?: string) {
 }
 
 export function withServiceReturn(path: string, value?: string) {
-  const target = serviceReturn(value);
+  return withReturn(path, serviceReturn(value));
+}
+
+export function marketplaceReturn(value?: string) {
+  const plan = value?.match(/^\/workspace\/selling\/plans\/([A-Za-z]+)$/)?.[1];
+  if (plan && isPlan(plan)) return value;
+  return serviceReturn(value);
+}
+
+export function withMarketplaceReturn(path: string, value?: string) {
+  return withReturn(path, marketplaceReturn(value));
+}
+
+function withReturn(path: string, target?: string) {
   return target
     ? path +
         (path.includes("?") ? "&" : "?") +

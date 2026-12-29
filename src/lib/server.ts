@@ -33,7 +33,9 @@ export async function persona() {
   const account = await accountId();
   if (account) return marketplace().profile(account);
   const id = (await cookies()).get(cookieName)?.value;
-  return demoProfiles.find((profile) => profile.id === id);
+  return id && demoProfiles.some((profile) => profile.id === id)
+    ? marketplace().profile(id)
+    : undefined;
 }
 
 export async function accountId() {

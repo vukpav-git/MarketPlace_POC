@@ -12,6 +12,7 @@ import { accountId, marketplace, persona } from "../../lib/server";
 import { changeListingState, changeOrder, choosePersona } from "../actions";
 import { signOutAccount } from "../account/actions";
 import { providerNames, reservationExpired } from "../../lib/sandbox";
+import { withMarketplaceReturn } from "../../lib/service-return";
 
 export const metadata = { title: "Workspace" };
 const messages = {
@@ -87,7 +88,7 @@ export default async function Workspace({
           <select id="persona" name="persona" defaultValue={actor?.id ?? "ava"}>
             {demoProfiles.map((profile) => (
               <option value={profile.id} key={profile.id}>
-                {profile.name} · {profile.plan}
+                {profile.name}
               </option>
             ))}
           </select>
@@ -96,7 +97,10 @@ export default async function Workspace({
             {actor || returnTo ? "Switch profile" : "Enter workspace"}{" "}
             <ArrowRight size={16} />
           </button>
-          <Link className="text-link" href="/account">
+          <Link
+            className="text-link"
+            href={withMarketplaceReturn("/account", returnTo)}
+          >
             Sign in
           </Link>
           <Link className="text-link" href="/account?mode=buyer">
@@ -142,7 +146,10 @@ export default async function Workspace({
       )}
       {actor && (
         <>
-          <div className="mb-4">
+          <div className="mb-4 flex flex-wrap gap-2">
+            <Link className="button button-primary" href="/workspace/selling">
+              Seller dashboard
+            </Link>
             <Link className="button button-outline" href="/workspace/profile">
               Edit seller profile
             </Link>
@@ -234,6 +241,12 @@ export default async function Workspace({
                       )}
                     </div>
                     <div className="row-actions">
+                      <Link
+                        className="button button-outline"
+                        href={"/workspace/orders/" + order.id}
+                      >
+                        Order details
+                      </Link>
                       {actor.id === order.buyer &&
                         order.status === "completed" &&
                         (reviewed.get(order.id) ? (
@@ -282,6 +295,7 @@ export default async function Workspace({
             )}
           </section>
           <section
+            id="offers"
             className="workspace-section"
             aria-labelledby="listings-heading"
           >

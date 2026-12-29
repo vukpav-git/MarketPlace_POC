@@ -35,6 +35,13 @@ export default async function Home({
   const additional = browsing
     ? []
     : listings.filter((listing) => !listing.featured && !listing.auction);
+  const sellers = browsing
+    ? []
+    : [
+        ...new Map(
+          featured.map((listing) => [listing.seller, listing]),
+        ).values(),
+      ].slice(0, 3);
 
   return (
     <div className="landing">
@@ -166,6 +173,47 @@ export default async function Home({
           </div>
         )}
       </section>
+
+      {sellers.length > 0 && (
+        <section
+          className="frame landing-section"
+          aria-labelledby="sellers-heading"
+        >
+          <div className="section-head">
+            <div>
+              <h2 id="sellers-heading">Meet the sellers</h2>
+              <p>
+                Explore their specialties, buyer feedback and active offers.
+              </p>
+            </div>
+          </div>
+          <div className="landing-provider-grid">
+            {sellers.map((seller) => (
+              <Link
+                key={seller.seller}
+                className={`landing-provider tone-${seller.category}`}
+                href={"/providers/" + seller.seller}
+              >
+                <div className="landing-provider-art">
+                  <Image
+                    src={categoryArt[seller.category]}
+                    alt=""
+                    fill
+                    sizes="(max-width: 540px) 94vw, 32vw"
+                  />
+                </div>
+                <div className="landing-provider-copy">
+                  <div>
+                    <h3>{seller.name}</h3>
+                    <p>{categories[seller.category]}</p>
+                  </div>
+                  <ArrowUpRight size={20} aria-hidden="true" />
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
       {auctions.length > 0 && (
         <section

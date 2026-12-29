@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { isMarketError, MarketError, type ListingInput } from "../lib/domain";
 import { marketplace, persona, savePersona } from "../lib/server";
-import { serviceReturn } from "../lib/service-return";
+import { marketplaceReturn, serviceReturn } from "../lib/service-return";
 
 const field = (form: FormData, key: string) => String(form.get(key) ?? "");
 const workspace = "/workspace";
@@ -33,7 +33,7 @@ async function mutation(
 
 export async function choosePersona(form: FormData) {
   await savePersona(field(form, "persona"));
-  redirect(serviceReturn(field(form, "returnTo")) ?? workspace);
+  redirect(marketplaceReturn(field(form, "returnTo")) ?? workspace);
 }
 
 export async function publishListing(form: FormData) {

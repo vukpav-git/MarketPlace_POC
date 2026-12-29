@@ -56,3 +56,5 @@ For a demo, open **Review a portfolio for accessibility** to place a bid. Choose
 [Feature 005](specs/005-premium-landing/spec.md) adds a photographic homepage, image-led categories, auction discovery, and a seller spotlight. See [artwork](docs/artwork.md) for source prompts and the optimized asset paths.
 
 [Feature 006](specs/006-seller-profiles/spec.md) adds public seller profiles with skills, average buyer ratings, jobs sold, and active offers. Open [Nina's demo profile](http://127.0.0.1:3000/providers/nina) or choose **Edit seller profile** in the workspace to change your own introduction and skills.
+
+[Feature 007](specs/007-seller-commerce/spec.md) adds illustrated storefronts, a seller dashboard, selling history, purchase details and simulated seller plan checkout. Try **Leo Park** in Workspace to see completed, delivered and cancelled sales, then choose a plan and post an offer. Paid demo plans run for 30 days. Billing displays the receipt and expiration.

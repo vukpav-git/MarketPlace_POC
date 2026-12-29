@@ -609,6 +609,12 @@ h3 a:hover {
 .row-actions {
   justify-self: end;
 }
+.order-row div.row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
 .listing-form {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -713,6 +719,9 @@ h3 a:hover {
   .order-row .row-actions {
     grid-column: 1 / -1;
     justify-self: start;
+  }
+  .order-row div.row-actions {
+    justify-content: flex-start;
   }
   .listing-form {
     grid-template-columns: 1fr;

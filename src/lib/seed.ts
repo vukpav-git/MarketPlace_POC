@@ -1,4 +1,40 @@
-import type { ListingInput } from "./domain.ts";
+import type { ListingInput, OrderStatus, Plan } from "./domain.ts";
+
+export const seedPlanReceipts = [
+  { seller: "nina", plan: "Gold", date: "2025-03-01" },
+  { seller: "maya", plan: "Platinum", date: "2025-03-02" },
+  { seller: "sam", plan: "Silver", date: "2025-03-03" },
+] satisfies { seller: string; plan: Plan; date: string }[];
+
+export const seedSales = [
+  {
+    id: "demo-sale-leo-completed",
+    listing: "product-site",
+    buyer: "ava",
+    status: "completed",
+    date: "2025-03-10",
+  },
+  {
+    id: "demo-sale-leo-cancelled",
+    listing: "product-site",
+    buyer: "sam",
+    status: "cancelled",
+    date: "2025-03-13",
+  },
+  {
+    id: "demo-sale-leo-delivered",
+    listing: "product-site",
+    buyer: "maya",
+    status: "delivered",
+    date: "2025-03-17",
+  },
+] satisfies {
+  id: string;
+  listing: string;
+  buyer: string;
+  status: OrderStatus;
+  date: string;
+}[];
 
 export const seedSellerSkills = {
   nina: ["Design systems", "Figma", "Accessibility", "Editorial illustration"],

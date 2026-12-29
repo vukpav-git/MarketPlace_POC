@@ -4,7 +4,10 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { isMarketError } from "../../lib/domain";
 import { sessionAge } from "../../lib/identity";
-import { serviceReturn, withServiceReturn } from "../../lib/service-return";
+import {
+  marketplaceReturn,
+  withMarketplaceReturn,
+} from "../../lib/service-return";
 import {
   accountCookie,
   accountId,
@@ -19,7 +22,7 @@ export async function startAccount(form: FormData) {
   const mode = field(form, "mode");
   const register = mode === "register" || mode === "buyer";
   const path = register ? "/account?mode=" + mode : "/account";
-  const returnTo = serviceReturn(field(form, "returnTo"));
+  const returnTo = marketplaceReturn(field(form, "returnTo"));
   if (await accountId()) redirect(returnTo ?? "/workspace");
   const identity = marketplace().identity;
   const email = field(form, "email");
@@ -34,7 +37,7 @@ export async function startAccount(form: FormData) {
   } catch (error) {
     if (!isMarketError(error)) throw error;
     redirect(
-      withServiceReturn(
+      withMarketplaceReturn(
         path +
           (register ? "&" : "?") +
           "error=" +
@@ -45,11 +48,11 @@ export async function startAccount(form: FormData) {
   }
   const jar = await cookies();
   jar.set(challengeCookie, challenge, { ...cookieOptions, maxAge: 300 });
-  redirect(withServiceReturn("/account/verify", returnTo));
+  redirect(withMarketplaceReturn("/account/verify", returnTo));
 }
 
 export async function checkAccount(form: FormData) {
-  const returnTo = serviceReturn(field(form, "returnTo"));
+  const returnTo = marketplaceReturn(field(form, "returnTo"));
   const jar = await cookies();
   let session: string;
   try {
@@ -60,7 +63,7 @@ export async function checkAccount(form: FormData) {
   } catch (error) {
     if (!isMarketError(error)) throw error;
     redirect(
-      withServiceReturn(
+      withMarketplaceReturn(
         "/account/verify?error=" + encodeURIComponent(error.message),
         returnTo,
       ),

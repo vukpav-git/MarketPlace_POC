@@ -3,24 +3,31 @@ import { DatabaseSync } from "node:sqlite";
 import {
   auctionDuration,
   demoProfiles,
+  isPlan,
   MarketError,
   orderChange,
   plans,
+  sellerPlanDuration,
   validateListing,
   type CatalogQuery,
   type Listing,
   type ListingInput,
   type Order,
+  type OrderDetails,
+  type OrderStatus,
   type Profile,
   type Pricing,
   type PublicSellerProfile,
   type Review,
   type SellerProfileDetails,
+  type SellerPlanReceipt,
 } from "./domain.ts";
 import {
   seedAuctions,
   seedListings,
+  seedPlanReceipts,
   seedReviews,
+  seedSales,
   seedSellerSkills,
 } from "./seed.ts";
 import { Identity, transact } from "./identity.ts";
@@ -54,6 +61,16 @@ CREATE TABLE IF NOT EXISTS orders (
 ) STRICT;
 CREATE INDEX IF NOT EXISTS order_capacity ON orders (listing, status);
 CREATE INDEX IF NOT EXISTS seller_order_status ON orders (seller, status);
+CREATE TABLE IF NOT EXISTS order_placements (
+  order_id TEXT PRIMARY KEY REFERENCES orders(id), placed INTEGER NOT NULL
+) STRICT;
+CREATE TABLE IF NOT EXISTS seller_plan_receipts (
+  id TEXT PRIMARY KEY, seller TEXT NOT NULL REFERENCES profiles(id),
+  plan TEXT NOT NULL CHECK(plan IN ('Free', 'Silver', 'Gold', 'Platinum')),
+  amount INTEGER NOT NULL CHECK(amount >= 0), created INTEGER NOT NULL, endsAt INTEGER,
+  demo INTEGER NOT NULL CHECK(demo IN (0, 1)), request TEXT NOT NULL,
+  UNIQUE(seller, request)
+) STRICT;
 CREATE TABLE IF NOT EXISTS listing_archives (
   listing TEXT PRIMARY KEY REFERENCES listings(id), archived TEXT NOT NULL
 ) STRICT;
@@ -115,6 +132,12 @@ const selectListing = `SELECT l.id, l.title, l.description, l.seller, l.category
   ) feedback ON feedback.listing = l.id`;
 const orderFields =
   "id, title, buyer, seller, total, fee, sellerAmount, status, sessions, attended";
+const orderDetailFields = `${orderFields}, listing,
+ (SELECT name FROM profiles WHERE id = orders.buyer) AS buyerName,
+ (SELECT name FROM profiles WHERE id = orders.seller) AS sellerName,
+ (SELECT placed FROM order_placements WHERE order_id = orders.id) AS placedAt,
+ COALESCE((SELECT provider FROM sandbox_payments WHERE id = orders.id AND state = 'paid'),
+   CASE WHEN EXISTS(SELECT 1 FROM service_auctions WHERE claimed_order = orders.id) THEN 'auction' ELSE 'simulation' END) AS payment`;
 
 type ListingRow = Omit<Listing, "featured" | "auction"> & {
   featured: number;
@@ -204,6 +227,22 @@ export class Marketplace {
       );
       for (const p of demoProfiles)
         profiles.run(p.id, p.name, p.initials, p.plan, p.bio);
+      const receipts = this.db
+        .prepare(`INSERT INTO seller_plan_receipts VALUES (?, ?, ?, ?, ?, ?, 1, ?)
+        ON CONFLICT(id) DO NOTHING`);
+      for (const sample of seedPlanReceipts) {
+        const id = "demo-plan-" + sample.seller;
+        const created = Date.parse(sample.date);
+        receipts.run(
+          id,
+          sample.seller,
+          sample.plan,
+          plans[sample.plan].monthly * 100,
+          created,
+          created + sellerPlanDuration,
+          id,
+        );
+      }
       const insertSkills = this.db.prepare(
         "INSERT INTO seller_profile_details VALUES (?, ?) ON CONFLICT(seller) DO NOTHING",
       );
@@ -244,6 +283,38 @@ export class Marketplace {
         0,
         "seed-seo",
       );
+      this.recordOrderPlacement("demo-guitar", Date.parse("2025-03-01"));
+      this.recordOrderPlacement("demo-seo", Date.parse("2025-02-20"));
+      for (const sample of seedSales) {
+        const listing = seedListings.find(
+          (entry) => entry.id === sample.listing,
+        );
+        if (!listing)
+          throw new Error("Missing sale seed listing: " + sample.listing);
+        const seller = demoProfiles.find(
+          (entry) => entry.id === listing.seller,
+        );
+        if (!seller)
+          throw new Error("Missing sale seed seller: " + listing.seller);
+        const fee = Math.round(
+          (listing.price * plans[seller.plan].commission) / 100,
+        );
+        orders.run(
+          sample.id,
+          listing.id,
+          sample.buyer,
+          listing.seller,
+          listing.title,
+          listing.price,
+          fee,
+          listing.price - fee,
+          sample.status,
+          listing.sessions,
+          sample.status === "cancelled" ? 0 : listing.sessions,
+          sample.id,
+        );
+        this.recordOrderPlacement(sample.id, Date.parse(sample.date));
+      }
       const reviews = this.db.prepare(
         "INSERT INTO reviews VALUES (?, ?, ?, ?, ?, 1) ON CONFLICT(order_id) DO NOTHING",
       );
@@ -280,6 +351,10 @@ export class Marketplace {
           review.rating,
           review.description,
           review.created,
+        );
+        this.recordOrderPlacement(
+          order,
+          Date.parse(review.created) - 7 * 86_400_000,
         );
       }
     });
@@ -339,13 +414,25 @@ export class Marketplace {
   }
 
   reviews(listing: string): Review[] {
+    return this.publicReviews("listing", listing, 20);
+  }
+
+  sellerReviews(seller: string): Review[] {
+    return this.publicReviews("seller", seller, 3);
+  }
+
+  private publicReviews(
+    field: "listing" | "seller",
+    id: string,
+    limit: number,
+  ): Review[] {
     const rows = this.db
       .prepare(
         `SELECT r.id, p.name AS author, r.rating, r.description, r.created, r.demo
       FROM reviews r JOIN orders o ON o.id = r.order_id JOIN profiles p ON p.id = o.buyer
-      WHERE o.listing = ? ORDER BY r.created DESC, r.id DESC LIMIT 20`,
+      WHERE o.${field} = ? ORDER BY r.created DESC, r.id DESC LIMIT ?`,
       )
-      .all(listing) as unknown as (Omit<Review, "demo"> & { demo: number })[];
+      .all(id, limit) as unknown as (Omit<Review, "demo"> & { demo: number })[];
     return rows.map((row) => ({ ...row, demo: Boolean(row.demo) }));
   }
 
@@ -422,8 +509,91 @@ export class Marketplace {
 
   profile(id: string): Profile | undefined {
     return this.db
-      .prepare("SELECT * FROM profiles WHERE id = ?")
-      .get(id) as unknown as Profile | undefined;
+      .prepare(
+        `SELECT p.id, p.name, p.initials, p.bio,
+        COALESCE((SELECT CASE WHEN endsAt IS NOT NULL AND endsAt <= ? THEN 'Free' ELSE plan END
+          FROM seller_plan_receipts WHERE seller = p.id AND demo = 0 ORDER BY rowid DESC LIMIT 1), p.plan) AS plan
+        FROM profiles p WHERE p.id = ?`,
+      )
+      .get(this.clock(), id) as unknown as Profile | undefined;
+  }
+
+  sellerPlanReceipts(seller: string): SellerPlanReceipt[] {
+    const rows = this.db
+      .prepare(
+        `SELECT id, plan, amount, created, endsAt, demo FROM seller_plan_receipts
+      WHERE seller = ? ORDER BY created DESC, rowid DESC`,
+      )
+      .all(seller) as unknown as (Omit<SellerPlanReceipt, "demo"> & {
+      demo: number;
+    })[];
+    return rows.map((row) => ({ ...row, demo: Boolean(row.demo) }));
+  }
+
+  buySellerPlan(seller: string, plan: string, key: string): SellerPlanReceipt {
+    if (!isPlan(plan) || !/^[\w-]{1,100}$/.test(key))
+      throw new MarketError("Choose a valid seller plan.");
+    return this.transaction(() => {
+      const previous = this.db
+        .prepare(
+          `SELECT id, plan, amount, created, endsAt FROM seller_plan_receipts
+        WHERE seller = ? AND request = ? AND demo = 0`,
+        )
+        .get(seller, key) as Omit<SellerPlanReceipt, "demo"> | undefined;
+      if (previous) {
+        if (previous.plan !== plan)
+          throw new MarketError(
+            "This checkout key was already used for a different plan.",
+          );
+        return { ...previous, demo: false };
+      }
+      const profile = this.profile(seller);
+      if (!profile) throw new MarketError("Seller profile unavailable.");
+      if (profile.plan === plan)
+        throw new MarketError("This plan is already active.");
+      const now = this.clock();
+      const amount = plans[plan].monthly * 100;
+      const receipt = {
+        id: randomUUID(),
+        plan,
+        amount,
+        created: now,
+        endsAt: amount > 0 ? now + sellerPlanDuration : null,
+        demo: false,
+      };
+      this.db
+        .prepare(
+          "INSERT INTO seller_plan_receipts VALUES (?, ?, ?, ?, ?, ?, 0, ?)",
+        )
+        .run(receipt.id, seller, plan, amount, now, receipt.endsAt, key);
+      return receipt;
+    });
+  }
+
+  salesHistory(seller: string, status?: OrderStatus): OrderDetails[] {
+    return this.db
+      .prepare(
+        `SELECT ${orderDetailFields} FROM orders
+      WHERE seller = ? AND (? IS NULL OR status = ?) ORDER BY rowid DESC`,
+      )
+      .all(seller, status ?? null, status ?? null) as unknown as OrderDetails[];
+  }
+
+  orderDetails(actor: string, id: string): OrderDetails | undefined {
+    return this.db
+      .prepare(
+        `SELECT ${orderDetailFields} FROM orders
+      WHERE id = ? AND (buyer = ? OR seller = ?)`,
+      )
+      .get(id, actor, actor) as unknown as OrderDetails | undefined;
+  }
+
+  private recordOrderPlacement(id: string, placed = this.clock()) {
+    this.db
+      .prepare(
+        "INSERT INTO order_placements VALUES (?, ?) ON CONFLICT(order_id) DO NOTHING",
+      )
+      .run(id, placed);
   }
 
   private sellerDetails(id: string) {
@@ -877,6 +1047,7 @@ export class Marketplace {
         listing.sessions,
         key,
       );
+    this.recordOrderPlacement(order);
     return order;
   }
 
@@ -1019,6 +1190,7 @@ export class Marketplace {
           Number(payment.sessions),
           "sandbox:" + id,
         );
+      this.recordOrderPlacement(id);
       return "paid";
     });
   }

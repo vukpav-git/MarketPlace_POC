@@ -1,7 +1,10 @@
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { challengeCookie, marketplace } from "../../../lib/server";
-import { serviceReturn, withServiceReturn } from "../../../lib/service-return";
+import {
+  marketplaceReturn,
+  withMarketplaceReturn,
+} from "../../../lib/service-return";
 import { checkAccount } from "../actions";
 
 export default async function Verify({
@@ -23,7 +26,7 @@ export default async function Verify({
           <input
             type="hidden"
             name="returnTo"
-            value={serviceReturn(returnTo) ?? ""}
+            value={marketplaceReturn(returnTo) ?? ""}
           />
           {error && (
             <p role="alert" className="alert error form-wide">
@@ -56,7 +59,7 @@ export default async function Verify({
           <p>This challenge has expired.</p>
           <Link
             className="text-link"
-            href={withServiceReturn("/account", returnTo)}
+            href={withMarketplaceReturn("/account", returnTo)}
           >
             Sign in again
           </Link>
