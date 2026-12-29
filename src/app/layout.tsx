@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowUpRight, Layers3, Monitor, Moon, Sun } from "lucide-react";
 import { getTheme, selectTheme } from "./theme";
+import { PublicNavigation } from "./public-navigation";
 import "@fontsource-variable/manrope";
 import "@fontsource-variable/space-grotesk";
 import "./globals.css";
@@ -47,10 +48,7 @@ export default async function Layout({
         <header className="header">
           <div className="frame header-inner">
             <Brand />
-            <nav className="nav" aria-label="Main navigation">
-              <Link href="/#services">Explore</Link>
-              <Link href="/plans">Seller plans</Link>
-            </nav>
+            <PublicNavigation />
             <div className="header-actions">
               <details className="theme" key={theme}>
                 <summary
@@ -87,7 +85,9 @@ export default async function Layout({
             </div>
           </div>
         </header>
-        <main id="main">{children}</main>
+        <main id="main" tabIndex={-1}>
+          {children}
+        </main>
         <footer className="footer">
           <div className="frame footer-inner">
             <Brand />

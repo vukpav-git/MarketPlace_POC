@@ -3,6 +3,7 @@ import { testCards } from "../../../../lib/domain";
 import { marketplace } from "../../../../lib/server";
 import { buyerAt, BuyerFrame, BuyerNotice, buying } from "../buyer";
 import { changePaymentMethod } from "./actions";
+import { SubmitButton } from "../../../submit-button";
 
 export const metadata = { title: "Payment methods" };
 const path = buying + "/payments";
@@ -52,22 +53,22 @@ export default async function PaymentMethods({
               <form action={changePaymentMethod} className="row-actions">
                 <input type="hidden" name="id" value={method.id} />
                 {!method.isDefault && (
-                  <button
+                  <SubmitButton
                     className="button button-outline"
                     name="action"
                     value="default"
                   >
                     Set as default
-                  </button>
+                  </SubmitButton>
                 )}
-                <button
+                <SubmitButton
                   className="button button-outline"
                   name="action"
                   value="remove"
                   aria-label={"Remove " + brand + " ending in " + last4}
                 >
                   Remove
-                </button>
+                </SubmitButton>
               </form>
             </article>
           );
@@ -95,7 +96,9 @@ export default async function PaymentMethods({
             </select>
           </label>
           <div className="form-wide">
-            <button className="button button-primary">Save test card</button>
+            <SubmitButton className="button button-primary">
+              Save test card
+            </SubmitButton>
           </div>
         </form>
       )}

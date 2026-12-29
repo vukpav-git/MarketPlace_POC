@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { marketplace, persona } from "../../../../lib/server";
 import { postReview } from "../actions";
+import { SubmitButton } from "../../../submit-button";
 
 export const metadata = { title: "Write a review" };
 
@@ -64,7 +65,12 @@ export default async function ReviewPage({
           page.
         </p>
         <div className="form-wide">
-          <button className="button button-primary">Post review</button>
+          <SubmitButton
+            className="button button-primary"
+            pendingLabel="Posting review…"
+          >
+            Post review
+          </SubmitButton>
         </div>
       </form>
     </div>

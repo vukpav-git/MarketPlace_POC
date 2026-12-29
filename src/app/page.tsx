@@ -45,18 +45,8 @@ export default async function Home({
 
   return (
     <div className="landing">
-      <section className="landing-hero" aria-labelledby="hero-title">
-        <div className="landing-hero-media">
-          <Image
-            src="/images/landing/studio-hero.webp"
-            alt=""
-            fill
-            sizes="100vw"
-            preload
-            data-testid="landing-hero-art"
-          />
-        </div>
-        <div className="frame landing-hero-inner">
+      <section className="frame landing-hero" aria-labelledby="hero-title">
+        <div className="landing-hero-inner">
           <div className="landing-hero-copy">
             <h1 id="hero-title">
               Make good <em>work happen.</em>
@@ -81,6 +71,16 @@ export default async function Home({
                 Search <ArrowRight size={17} aria-hidden="true" />
               </button>
             </form>
+          </div>
+          <div className="landing-hero-media">
+            <Image
+              src="/images/landing/studio-hero.webp"
+              alt=""
+              fill
+              sizes="(max-width: 760px) 1px, (max-width: 1300px) 50vw, 650px"
+              fetchPriority="high"
+              data-testid="landing-hero-art"
+            />
           </div>
         </div>
       </section>
@@ -108,7 +108,7 @@ export default async function Home({
                   src={categoryArt[key]}
                   alt=""
                   fill
-                  sizes="(max-width: 540px) 46vw, (max-width: 970px) 30vw, 190px"
+                  sizes="(max-width: 800px) 32px, (max-width: 1350px) 4vw, 54px"
                 />
               </div>
               <span className="landing-category-label">
@@ -136,11 +136,12 @@ export default async function Home({
                     ? "All services"
                     : "Featured services"}
             </h2>
-            <p>
-              {browsing
-                ? `${listings.length} ${listings.length === 1 ? "service" : "services"}`
-                : "A selection of services from the Relay marketplace."}
-            </p>
+            {browsing && (
+              <p>
+                {listings.length}{" "}
+                {listings.length === 1 ? "service" : "services"}
+              </p>
+            )}
           </div>
           <form className="sort" action="/#services">
             {q && <input type="hidden" name="q" value={q} />}

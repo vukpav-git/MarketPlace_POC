@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { redirect } from "next/navigation";
 import { marketplace, persona } from "../../../lib/server";
 import { saveSellerProfile } from "./actions";
+import { SubmitButton } from "../../submit-button";
 
 export const metadata = { title: "Edit seller profile" };
 
@@ -62,9 +63,9 @@ export default async function EditSellerProfile({
           </small>
         </label>
         <div className="form-wide flex flex-wrap items-center gap-4">
-          <button className="button button-primary" type="submit">
+          <SubmitButton className="button button-primary">
             Save profile
-          </button>
+          </SubmitButton>
           {details.isPublic && (
             <Link className="text-link" href={"/providers/" + actor.id}>
               View public profile <ArrowUpRight size={16} />

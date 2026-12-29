@@ -1,0 +1,150 @@
+.public-detail {
+  padding-top: clamp(1.25rem, 3vw, 2.5rem);
+}
+
+.public-detail-trail {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.public-detail-trail a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
+
+.public-detail-trail a:hover,
+.public-detail-sections a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.public-detail-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(16rem, 1fr);
+  grid-template-areas:
+    "heading booking"
+    "content booking";
+  grid-template-rows: auto 1fr;
+  align-items: start;
+  column-gap: clamp(1.25rem, 3vw, 2.5rem);
+  row-gap: 1.25rem;
+}
+
+.public-detail-heading {
+  grid-area: heading;
+}
+
+.public-detail-heading h1 {
+  margin-bottom: 0.875rem;
+  font-size: clamp(1.75rem, 4vw, 2.75rem);
+  line-height: 1.14;
+  overflow-wrap: anywhere;
+}
+
+.public-detail-byline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+
+.public-detail-byline .seller-line {
+  min-height: 2.75rem;
+  color: var(--ink);
+  font-weight: 750;
+}
+
+.public-detail-booking {
+  grid-area: booking;
+  padding: clamp(1rem, 2.4vw, 1.5rem);
+}
+
+.public-detail-booking h2 {
+  margin-bottom: 0.875rem;
+  font-size: 1.125rem;
+}
+
+.public-detail-booking .booking-price {
+  font-size: clamp(1.75rem, 3.6vw, 2.625rem);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.public-detail-booking .fact-list {
+  border-block: 1px solid var(--line);
+  padding-block: 0.75rem;
+}
+
+.public-detail-booking .payment-note {
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control, 0.5rem);
+  background: var(--raised);
+}
+
+.public-detail-booking .payment-note svg {
+  flex: none;
+  margin-top: 0.125rem;
+}
+
+.public-detail-content {
+  grid-area: content;
+  min-width: 0;
+}
+
+.public-detail-content > .service-art {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 26rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card, 0.75rem);
+}
+
+.public-detail-sections {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 1.25rem;
+  margin: 0.75rem 0 1.25rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.public-detail-sections a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--purple-ink);
+  font-size: 0.875rem;
+  font-weight: 750;
+}
+
+.public-detail [id] {
+  scroll-margin-top: 1rem;
+}
+
+.public-detail-description {
+  max-width: 72ch;
+  margin-top: 0.625rem;
+  color: var(--muted);
+  line-height: 1.65;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 760px) {
+  .public-detail-grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "heading"
+      "booking"
+      "content";
+  }
+}

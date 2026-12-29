@@ -6,6 +6,7 @@ import {
   withMarketplaceReturn,
 } from "../../../lib/service-return";
 import { checkAccount } from "../actions";
+import { SubmitButton } from "../../submit-button";
 
 export default async function Verify({
   searchParams,
@@ -16,7 +17,7 @@ export default async function Verify({
   const key = (await cookies()).get(challengeCookie)?.value;
   const code = key && marketplace().identity.demoCode(key);
   return (
-    <div className="frame interior editor">
+    <div className="frame interior editor account-editor">
       <h1>Verify your sign-in</h1>
       <p className="lead">
         This local demo simulates MFA. Enter the one-time test code shown here.
@@ -51,7 +52,12 @@ export default async function Verify({
             />
           </label>
           <div className="form-wide">
-            <button className="button button-primary">Verify sign-in</button>
+            <SubmitButton
+              className="button button-primary"
+              pendingLabel="Verifying…"
+            >
+              Verify sign-in
+            </SubmitButton>
           </div>
         </form>
       ) : (

@@ -4,6 +4,7 @@ import { ArrowLeft, Star } from "lucide-react";
 import { notFound } from "next/navigation";
 import { marketplace } from "../../../lib/server";
 import { categoryArt, ServiceCard } from "../../catalog";
+import "../../services/public-detail.css";
 import "../seller-profile.css";
 
 const counts = new Intl.NumberFormat("en-US");
@@ -23,10 +24,12 @@ export default async function Provider({
   const feedback = marketplace().sellerReviews(id);
 
   return (
-    <div className="frame interior seller-public">
-      <Link className="text-link back" href="/#services">
-        <ArrowLeft size={16} /> Back to services
-      </Link>
+    <div className="frame interior public-detail seller-public">
+      <nav className="public-detail-trail" aria-label="Breadcrumb">
+        <Link className="text-link" href="/#services">
+          <ArrowLeft size={16} aria-hidden="true" /> Back to services
+        </Link>
+      </nav>
       <header className="seller-public-hero" data-specialty={specialty}>
         {specialty && (
           <div className="seller-storefront-art">
@@ -34,7 +37,8 @@ export default async function Provider({
               src={categoryArt[specialty]}
               alt=""
               fill
-              sizes="(max-width: 760px) 90vw, 60vw"
+              loading="eager"
+              sizes="(max-width: 650px) 92vw, (max-width: 1280px) 70vw, 900px"
             />
           </div>
         )}
@@ -71,6 +75,11 @@ export default async function Provider({
         </dl>
       </header>
 
+      <nav className="public-detail-sections" aria-label="Storefront sections">
+        <a href="#seller-offers">Active offers</a>
+        <a href="#seller-skills">Skills</a>
+        <a href="#seller-feedback-heading">Buyer feedback</a>
+      </nav>
       <div className="seller-public-content">
         <section
           className="panel seller-public-skills"

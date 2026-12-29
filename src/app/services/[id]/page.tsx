@@ -4,6 +4,7 @@ import {
   ArrowLeft,
   ArrowRight,
   CalendarDays,
+  ChevronRight,
   CircleCheck,
   Layers,
   ShieldCheck,
@@ -18,11 +19,13 @@ import {
 } from "../../../lib/sandbox";
 import { startSandbox } from "../../payments/actions";
 import { buyListing } from "../../actions";
-import { ServiceArt } from "../../catalog";
-import { ServiceReviews } from "../../reviews";
+import { categoryLink, ServiceArt } from "../../catalog";
+import { ServiceRating, ServiceReviews } from "../../reviews";
 import { AuctionBooking } from "../../auction";
 import { withServiceReturn } from "../../../lib/service-return";
 import { TestPaymentPicker } from "../../test-payment-picker";
+import { SubmitButton } from "../../submit-button";
+import "../public-detail.css";
 
 export default async function ServicePage({
   params,
@@ -44,38 +47,42 @@ export default async function ServicePage({
     notFound();
   const seller = marketplace().profile(item.seller);
   return (
-    <div className="frame interior">
-      <Link className="text-link back" href="/#services">
-        <ArrowLeft size={16} /> Back to services
-      </Link>
-      <div className="detail-grid">
-        <section className="detail">
-          <span className="pill">{categories[item.category]}</span>
+    <div className="frame interior public-detail">
+      <nav className="public-detail-trail" aria-label="Breadcrumb">
+        <Link className="text-link" href="/#services">
+          <ArrowLeft size={16} aria-hidden="true" /> Back to services
+        </Link>
+        <ChevronRight size={14} aria-hidden="true" />
+        <Link href={categoryLink(item.category)}>
+          {categories[item.category]}
+        </Link>
+      </nav>
+      <div className="public-detail-grid">
+        <header className="public-detail-heading">
           <h1>{item.title}</h1>
-          <Link
-            className="seller-line profile-link"
-            href={"/providers/" + item.seller}
-          >
-            <span className={`avatar tone-${item.category}`}>
-              {item.initials}
-            </span>
-            {item.name} <ArrowRight size={15} />
-          </Link>
-          <ServiceArt listing={item} />
-          <h2>About this service</h2>
-          <p className="body-copy">{item.description}</p>
-          <ServiceReviews listing={item} reviews={marketplace().reviews(id)} />
-          {seller && (
-            <div className="panel seller-panel">
-              <h2>Meet {seller.name}</h2>
-              <p>{seller.bio}</p>
-              <Link className="text-link" href={"/providers/" + seller.id}>
-                View profile <ArrowRight size={16} />
-              </Link>
-            </div>
-          )}
-        </section>
-        <aside className="panel booking">
+          <div className="public-detail-byline">
+            <Link
+              className="seller-line profile-link"
+              href={"/providers/" + item.seller}
+            >
+              <span
+                className={`avatar tone-${item.category}`}
+                aria-hidden="true"
+              >
+                {item.initials}
+              </span>
+              {item.name} <ArrowRight size={15} aria-hidden="true" />
+            </Link>
+            <ServiceRating listing={item} />
+          </div>
+        </header>
+        <aside
+          className="panel public-detail-booking"
+          aria-labelledby="booking-heading"
+        >
+          <h2 id="booking-heading">
+            {item.auction ? "Auction details" : "Book this service"}
+          </h2>
           {item.auction ? (
             <AuctionBooking
               listing={item}
@@ -97,10 +104,11 @@ export default async function ServicePage({
               <p className="muted">Total service price in USD</p>
               <ul className="fact-list">
                 <li>
-                  <CalendarDays size={18} /> {item.days} days delivery
+                  <CalendarDays size={18} aria-hidden="true" /> {item.days} days
+                  delivery
                 </li>
                 <li>
-                  <Layers size={18} />{" "}
+                  <Layers size={18} aria-hidden="true" />{" "}
                   {item.state === "paused"
                     ? "Paused by seller"
                     : item.available
@@ -109,7 +117,8 @@ export default async function ServicePage({
                 </li>
                 {item.sessions > 0 && (
                   <li>
-                    <CircleCheck size={18} /> {item.sessions} sessions included
+                    <CircleCheck size={18} aria-hidden="true" /> {item.sessions}{" "}
+                    sessions included
                   </li>
                 )}
               </ul>
@@ -129,12 +138,13 @@ export default async function ServicePage({
                     <TestPaymentPicker
                       methods={marketplace().paymentMethods(buyer.id)}
                     />
-                    <button
+                    <SubmitButton
                       className="button button-primary w-full"
-                      type="submit"
+                      pendingLabel="Simulating checkout…"
                     >
-                      Simulate checkout <ArrowRight size={17} />
-                    </button>
+                      Simulate checkout{" "}
+                      <ArrowRight size={17} aria-hidden="true" />
+                    </SubmitButton>
                   </form>
                 ) : (
                   <Link
@@ -144,7 +154,8 @@ export default async function ServicePage({
                       encodeURIComponent("/services/" + item.id)
                     }
                   >
-                    Choose a demo buyer <ArrowRight size={17} />
+                    Choose a demo buyer{" "}
+                    <ArrowRight size={17} aria-hidden="true" />
                   </Link>
                 ))}
               {account &&
@@ -157,12 +168,12 @@ export default async function ServicePage({
                         <input type="hidden" name="id" value={item.id} />
                         <input type="hidden" name="key" value={randomUUID()} />
                         <input type="hidden" name="provider" value={provider} />
-                        <button
+                        <SubmitButton
                           className="button button-outline w-full"
-                          type="submit"
+                          pendingLabel="Opening sandbox…"
                         >
                           {providerNames[provider]}
-                        </button>
+                        </SubmitButton>
                       </form>
                     ))}
                     {providers.length === 0 && (
@@ -174,8 +185,8 @@ export default async function ServicePage({
                   </div>
                 )}
               <p className="payment-note">
-                <ShieldCheck size={16} /> Sandbox checkout and local simulation
-                only.
+                <ShieldCheck size={16} aria-hidden="true" /> Sandbox checkout
+                and local simulation only.
               </p>
             </>
           )}
@@ -199,6 +210,38 @@ export default async function ServicePage({
             </div>
           )}
         </aside>
+        <div className="public-detail-content">
+          <ServiceArt
+            listing={item}
+            sizes="(max-width: 760px) 94vw, (max-width: 1200px) 61vw, 800px"
+          />
+          <nav className="public-detail-sections" aria-label="Service sections">
+            <a href="#service-overview">Overview</a>
+            <a href="#reviews">Buyer reviews</a>
+          </nav>
+          <section
+            id="service-overview"
+            aria-labelledby="service-overview-heading"
+          >
+            <h2 id="service-overview-heading">About this service</h2>
+            <p className="public-detail-description">{item.description}</p>
+          </section>
+          <ServiceReviews listing={item} reviews={marketplace().reviews(id)} />
+          {seller && (
+            <section
+              className="panel seller-panel"
+              aria-labelledby="service-seller-heading"
+            >
+              <h2 id="service-seller-heading">Meet {seller.name}</h2>
+              {seller.bio && (
+                <p className="public-detail-description">{seller.bio}</p>
+              )}
+              <Link className="text-link" href={"/providers/" + seller.id}>
+                View profile <ArrowRight size={16} aria-hidden="true" />
+              </Link>
+            </section>
+          )}
+        </div>
       </div>
     </div>
   );

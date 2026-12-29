@@ -4,6 +4,7 @@ import { scopes } from "../../../lib/identity";
 import { accountId, marketplace } from "../../../lib/server";
 import { revokeAgentToken } from "../actions";
 import { TokenForm } from "./token-form";
+import { SubmitButton } from "../../submit-button";
 
 export default async function Tokens() {
   const account = await accountId();
@@ -40,7 +41,12 @@ export default async function Tokens() {
               ) : (
                 <form action={revokeAgentToken}>
                   <input type="hidden" name="id" value={token.id} />
-                  <button className="button button-outline">Revoke</button>
+                  <SubmitButton
+                    className="button button-outline"
+                    pendingLabel="Revoking…"
+                  >
+                    Revoke
+                  </SubmitButton>
                 </form>
               )}
             </article>

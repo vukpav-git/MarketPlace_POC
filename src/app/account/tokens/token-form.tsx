@@ -1,6 +1,42 @@
 "use client";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
+import { Copy } from "lucide-react";
 import { issueAgentToken } from "../actions";
+
+function TokenReveal({ token }: { token: string }) {
+  const [message, setMessage] = useState("");
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(token);
+      setMessage("Token copied.");
+    } catch {
+      setMessage("Copy failed. Select the token to copy it manually.");
+    }
+  }
+
+  return (
+    <div className="alert success form-wide">
+      <p>Copy this token now. It is shown once.</p>
+      <code
+        className="mt-2 block select-all wrap-anywhere"
+        data-testid="agent-token"
+      >
+        {token}
+      </code>
+      <button
+        type="button"
+        className="button button-outline mt-3"
+        onClick={copy}
+      >
+        <Copy size={16} aria-hidden="true" /> Copy token
+      </button>
+      <p className={message ? "mt-2" : ""} role="status">
+        {message}
+      </p>
+    </div>
+  );
+}
 
 export function TokenForm({ scopes }: { scopes: readonly string[] }) {
   const [state, submit, pending] = useActionState(issueAgentToken, {});
@@ -38,7 +74,7 @@ export function TokenForm({ scopes }: { scopes: readonly string[] }) {
       </label>
       <div className="form-wide">
         <button className="button button-primary" disabled={pending}>
-          Create token
+          {pending ? "Creating token…" : "Create token"}
         </button>
       </div>
       {state.error && (
@@ -46,12 +82,7 @@ export function TokenForm({ scopes }: { scopes: readonly string[] }) {
           {state.error}
         </p>
       )}
-      {state.token && (
-        <div className="alert success form-wide" role="status">
-          <p>Copy this token now. It is shown once.</p>
-          <code data-testid="agent-token">{state.token}</code>
-        </div>
-      )}
+      {state.token && <TokenReveal key={state.token} token={state.token} />}
     </form>
   );
 }

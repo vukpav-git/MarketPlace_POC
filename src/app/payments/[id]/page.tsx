@@ -4,6 +4,7 @@ import { accountId, marketplace } from "../../../lib/server";
 import { money } from "../../../lib/domain";
 import { providerNames, reservationExpired } from "../../../lib/sandbox";
 import { confirmSandboxPayment } from "../actions";
+import { SubmitButton } from "../../submit-button";
 
 export default async function PaymentStatus({
   params,
@@ -51,9 +52,12 @@ export default async function PaymentStatus({
             {payment.reference && (
               <form className="mt-3" action={confirmSandboxPayment}>
                 <input type="hidden" name="id" value={id} />
-                <button className="button button-primary">
+                <SubmitButton
+                  className="button button-primary"
+                  pendingLabel="Checking sandbox payment…"
+                >
                   Verify sandbox payment
-                </button>
+                </SubmitButton>
               </form>
             )}
             {!expired && payment.url && (

@@ -9,10 +9,12 @@ import {
   type Profile,
 } from "../../lib/domain";
 import { accountId, marketplace, persona } from "../../lib/server";
-import { changeListingState, changeOrder, choosePersona } from "../actions";
+import { changeOrder, choosePersona } from "../actions";
 import { signOutAccount } from "../account/actions";
 import { providerNames, reservationExpired } from "../../lib/sandbox";
 import { withMarketplaceReturn } from "../../lib/service-return";
+import { OfferRows } from "./offer-rows";
+import { SubmitButton } from "../submit-button";
 
 export const metadata = { title: "Workspace" };
 const messages = {
@@ -83,7 +85,12 @@ export default async function Workspace({
             Agent tokens
           </Link>
           <form action={signOutAccount}>
-            <button className="button button-outline">Sign out</button>
+            <SubmitButton
+              className="button button-outline"
+              pendingLabel="Signing out…"
+            >
+              Sign out
+            </SubmitButton>
           </form>
         </div>
       ) : (
@@ -98,10 +105,13 @@ export default async function Workspace({
             ))}
           </select>
           <input type="hidden" name="returnTo" value={returnTo ?? ""} />
-          <button type="submit" className="button button-outline">
+          <SubmitButton
+            className="button button-outline"
+            pendingLabel="Loading workspace…"
+          >
             {actor || returnTo ? "Switch profile" : "Enter workspace"}{" "}
             <ArrowRight size={16} />
-          </button>
+          </SubmitButton>
           <Link
             className="text-link"
             href={withMarketplaceReturn("/account", returnTo)}
@@ -287,12 +297,12 @@ export default async function Workspace({
                             name="action"
                             value={action.key}
                           />
-                          <button
+                          <SubmitButton
                             className="button button-outline"
-                            type="submit"
+                            pendingLabel="Updating order…"
                           >
                             {action.label}
-                          </button>
+                          </SubmitButton>
                         </form>
                       ))}
                     </div>
@@ -329,50 +339,7 @@ export default async function Workspace({
                 Compare plans <ArrowRight size={16} />
               </Link>
             </div>
-            {listings.length ? (
-              <div className="workspace-list">
-                {listings.map((item) => (
-                  <article className="panel order-row" key={item.id}>
-                    <div>
-                      <div className="row-meta">
-                        <span className="pill">{item.state}</span>
-                        <span>
-                          {item.auction
-                            ? auctionIsOpen(item.auction)
-                              ? "Auction open"
-                              : "Auction ended"
-                            : item.model}
-                        </span>
-                      </div>
-                      <h3>
-                        <Link href={"/services/" + item.id}>{item.title}</Link>
-                      </h3>
-                    </div>
-                    <strong>
-                      {item.auction && <span className="muted">Minimum </span>}
-                      {money(item.price)}
-                    </strong>
-                    {!item.auction && (
-                      <form action={changeListingState} className="row-actions">
-                        <input type="hidden" name="id" value={item.id} />
-                        <input
-                          type="hidden"
-                          name="state"
-                          value={
-                            item.state === "published" ? "paused" : "published"
-                          }
-                        />
-                        <button className="button button-outline" type="submit">
-                          {item.state === "published" ? "Pause" : "Reactivate"}
-                        </button>
-                      </form>
-                    )}
-                  </article>
-                ))}
-              </div>
-            ) : (
-              <p className="empty">You have no listings yet.</p>
-            )}
+            <OfferRows listings={listings} />
           </section>
         </>
       )}

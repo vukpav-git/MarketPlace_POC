@@ -1,21 +1,48 @@
 @import "tailwindcss";
 
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-panel: var(--surface);
+  --color-raised: var(--raised);
+  --color-ink: var(--ink);
+  --color-quiet: var(--muted);
+  --color-primary: var(--primary);
+  --color-on-primary: var(--on-primary);
+  --color-relay-lime: var(--lime);
+  --radius-panel: var(--radius-card);
+  --font-display: var(--head);
+}
+
 :root {
   color-scheme: light dark;
-  --ink: light-dark(#201a2b, #f4edf9);
-  --muted: light-dark(#645d72, #c2b5cf);
-  --line: light-dark(#e8e3ee, #3f354c);
-  --canvas: light-dark(#faf9fc, #17131e);
-  --purple: light-dark(#6028c7, #caa6ff);
-  --surface: light-dark(#fff, #221b2b);
-  --field-line: light-dark(#ddd3e8, #635371);
-  --nav-ink: light-dark(#42394d, #e2d8ed);
-  --link: light-dark(#5c27b7, #d2b0ff);
-  --purple-ink: light-dark(#6028a5, #d9bcfb);
-  --purple-soft: light-dark(#f2eafc, #39274d);
-  --raised: light-dark(#f8f3ff, #30243e);
-  --raised-line: light-dark(#b69be0, #9071ae);
-  --focus: light-dark(#8351db, #caa6ff);
+  --ink: light-dark(#171823, #f5f5f8);
+  --muted: light-dark(#51576a, #b4b7c7);
+  --line: light-dark(#dce0e8, #303240);
+  --canvas: light-dark(#f6f7fa, #121219);
+  --surface: light-dark(#fff, #191a24);
+  --raised: light-dark(#f0f1f6, #222330);
+  --inset: light-dark(#f5f6f9, #101117);
+  --field-line: light-dark(#7c8498, #686b80);
+  --nav-ink: light-dark(#35394b, #dedee8);
+  --primary: light-dark(#6334ca, #a78bfa);
+  --primary-hover: light-dark(#5125b5, #bba5ff);
+  --on-primary: light-dark(#fff, #171125);
+  --purple: var(--primary);
+  --link: light-dark(#5426b0, #c4b5fd);
+  --purple-ink: light-dark(#5426a3, #d6c7ff);
+  --purple-soft: light-dark(#eee8fd, #33264f);
+  --raised-line: light-dark(#9b88c8, #8369b3);
+  --focus: light-dark(#6334ca, #c4b5fd);
+  --lime: #d8f879;
+  --on-lime: #1c2411;
+  --success-ink: light-dark(#166344, #a0efcd);
+  --success-surface: light-dark(#e3f4eb, #203a31);
+  --danger-ink: light-dark(#a31d36, #ffbdc8);
+  --danger-surface: light-dark(#fbe8ed, #43232d);
+  --warning-ink: light-dark(#7a4c00, #f6d28a);
+  --warning-surface: light-dark(#fbf1da, #392e21);
+  --radius-control: 8px;
+  --radius-card: 12px;
   --head: "Space Grotesk Variable", system-ui, sans-serif;
   --body: "Manrope Variable", system-ui, sans-serif;
 }
@@ -64,25 +91,25 @@ h3,
   font-weight: 700;
 }
 h1 {
-  font-size: clamp(2.4rem, 5.5vw, 4.25rem);
-  line-height: 1.02;
-  letter-spacing: -0.065em;
+  font-size: clamp(1.85rem, 3.5vw, 2.75rem);
+  line-height: 1.12;
+  letter-spacing: -0.045em;
   overflow-wrap: anywhere;
 }
 h2 {
-  font-size: clamp(1.5rem, 3vw, 2.05rem);
+  font-size: clamp(1.3rem, 2.2vw, 1.75rem);
   line-height: 1.15;
-  letter-spacing: -0.05em;
+  letter-spacing: -0.035em;
   overflow-wrap: anywhere;
 }
 h3 {
-  font-size: 1.26rem;
+  font-size: 1.125rem;
   line-height: 1.25;
   letter-spacing: -0.035em;
   overflow-wrap: anywhere;
 }
 .frame {
-  width: min(100% - 72px, 1232px);
+  width: min(100% - 72px, 1280px);
   margin-inline: auto;
 }
 .header {
@@ -94,7 +121,7 @@ h3 {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: 74px;
+  min-height: 66px;
   gap: 22px;
 }
 .brand {
@@ -183,6 +210,10 @@ h3 a:hover {
   align-items: center;
   min-height: 44px;
 }
+.nav a[aria-current="page"] {
+  color: var(--purple-ink);
+  box-shadow: inset 0 -2px var(--primary);
+}
 .skip {
   position: absolute;
   left: 16px;
@@ -200,12 +231,19 @@ h3 a:hover {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  border-radius: 10px;
+  border-radius: var(--radius-control);
   min-height: 44px;
   padding: 9px 15px;
   font-size: 13.5px;
   font-weight: 800;
-  white-space: nowrap;
+  text-align: center;
+}
+.button:disabled {
+  cursor: wait;
+  opacity: 0.72;
+}
+.button svg {
+  flex: none;
 }
 .button-outline {
   border: 1px solid var(--field-line);
@@ -216,12 +254,13 @@ h3 a:hover {
   background: var(--purple-soft);
 }
 .button-primary {
-  background: #6028c7;
-  border: 1px solid #6028c7;
-  color: #fff;
+  background: var(--primary);
+  border: 1px solid var(--primary);
+  color: var(--on-primary);
 }
 .button-primary:hover {
-  background: #4b1d9f;
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
 }
 .catalog-section {
   margin-top: 29px;
@@ -296,12 +335,24 @@ h3 a:hover {
 .sort select,
 .persona-picker select,
 .listing-form :is(input, select, textarea) {
-  background: var(--surface);
+  background: var(--inset);
   color: var(--ink);
   border: 1px solid var(--field-line);
   min-height: 44px;
-  border-radius: 9px;
+  border-radius: var(--radius-control);
   padding: 9px 11px;
+}
+.listing-form
+  :is(input, select, textarea):not([type="checkbox"], [type="radio"]) {
+  width: 100%;
+  min-width: 0;
+}
+.listing-form :is([type="checkbox"], [type="radio"]) {
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  flex: none;
+  accent-color: var(--primary);
 }
 .sort label {
   font-weight: 750;
@@ -316,7 +367,7 @@ h3 a:hover {
   flex-direction: column;
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 16px;
+  border-radius: var(--radius-card);
   overflow: hidden;
 }
 .art-link {
@@ -402,6 +453,8 @@ h3 a:hover {
   justify-content: space-between;
   color: var(--muted);
   font-size: 12px;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 .card-footer > span:first-child,
 .payment-note {
@@ -431,35 +484,24 @@ h3 a:hover {
   gap: 5px;
 }
 .interior {
-  padding-block: 44px 65px;
+  padding-block: 32px 64px;
+}
+.editor {
+  max-width: 768px;
+}
+.account-editor {
+  max-width: 520px;
+}
+.account-editor .panel {
+  padding: clamp(16px, 3vw, 26px);
 }
 .back {
   margin-bottom: 22px;
 }
-.detail-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.65fr) minmax(280px, 0.85fr);
-  align-items: start;
-  gap: 25px;
-}
-.detail h1 {
-  margin: 11px 0;
-}
-.detail .service-art {
-  border-radius: 16px;
-  margin: 19px 0 24px;
-}
-.detail .body-copy {
-  margin-top: 10px;
-  line-height: 1.8;
-  color: var(--muted);
-  white-space: pre-line;
-  overflow-wrap: anywhere;
-}
 .panel,
 .empty {
   border: 1px solid var(--line);
-  border-radius: 15px;
+  border-radius: var(--radius-card);
   background: var(--surface);
   padding: 19px;
 }
@@ -468,10 +510,6 @@ h3 a:hover {
 }
 .empty a {
   margin-top: 8px;
-}
-.booking {
-  position: sticky;
-  top: 16px;
 }
 .pill {
   display: inline-flex;
@@ -574,12 +612,30 @@ h3 a:hover {
   overflow-wrap: anywhere;
 }
 .error {
-  background: light-dark(#ffecf0, #472235);
-  color: light-dark(#80223e, #ffd0dc);
+  background: var(--danger-surface);
+  color: var(--danger-ink);
 }
 .success {
-  background: light-dark(#e9f6e5, #263d2e);
-  color: light-dark(#235d26, #c6efcb);
+  background: var(--success-surface);
+  color: var(--success-ink);
+}
+.pill:is([data-status="completed"], [data-status="published"]) {
+  background: var(--success-surface);
+  color: var(--success-ink);
+}
+.pill:is([data-status="delivered"], [data-status="paused"]) {
+  background: var(--warning-surface);
+  color: var(--warning-ink);
+}
+.pill[data-status="cancelled"] {
+  background: var(--danger-surface);
+  color: var(--danger-ink);
+}
+.price,
+.order-total,
+.commerce-stats dd,
+.booking-price {
+  font-variant-numeric: tabular-nums;
 }
 .workspace-section {
   margin: 28px 0;
@@ -638,6 +694,19 @@ h3 a:hover {
 .form-wide {
   grid-column: 1 / -1;
 }
+.form-section {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  min-width: 0;
+  border-top: 1px solid var(--line);
+  padding-block: 12px 6px;
+}
+.form-section legend {
+  padding-inline-end: 12px;
+  font-size: 1rem;
+  font-weight: 800;
+}
 
 @media (max-width: 970px) {
   .frame {
@@ -650,12 +719,6 @@ h3 a:hover {
 @media (max-width: 760px) {
   .service-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .detail-grid {
-    grid-template-columns: 1fr;
-  }
-  .booking {
-    position: static;
   }
   .browse-head {
     align-items: start;
@@ -679,7 +742,7 @@ h3 a:hover {
     font-size: 13px;
   }
   .header-inner .nav a {
-    min-height: 37px;
+    min-height: 44px;
   }
   .brand {
     font-size: 29px;
@@ -695,6 +758,9 @@ h3 a:hover {
     border-radius: 17px;
   }
   .plan-grid {
+    grid-template-columns: 1fr;
+  }
+  .service-grid {
     grid-template-columns: 1fr;
   }
   .footer-inner {
@@ -723,7 +789,8 @@ h3 a:hover {
   .order-row div.row-actions {
     justify-content: flex-start;
   }
-  .listing-form {
+  .listing-form,
+  .form-section {
     grid-template-columns: 1fr;
   }
 }

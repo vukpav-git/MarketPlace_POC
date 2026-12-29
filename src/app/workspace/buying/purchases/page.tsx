@@ -3,6 +3,7 @@ import { isOrderStatus, money } from "../../../../lib/domain";
 import { marketplace } from "../../../../lib/server";
 import { providerNames, reservationExpired } from "../../../../lib/sandbox";
 import { changeOrder } from "../../../actions";
+import { SubmitButton } from "../../../submit-button";
 import { displayDate } from "../../selling/commerce";
 import { buyerAt, BuyerFrame, BuyerNotice, buying } from "../buyer";
 
@@ -98,7 +99,9 @@ export default async function Purchases({
           return (
             <article className="panel order-row" key={order.id}>
               <div>
-                <span className="pill capitalize">{order.status}</span>
+                <span className="pill capitalize" data-status={order.status}>
+                  {order.status}
+                </span>
                 <h2 className="text-lg">{order.title}</h2>
                 <p className="muted">
                   {order.sellerName}
@@ -141,9 +144,12 @@ export default async function Purchases({
                     <input type="hidden" name="id" value={order.id} />
                     <input type="hidden" name="action" value={action} />
                     <input type="hidden" name="origin" value="buyer" />
-                    <button className="button button-outline">
+                    <SubmitButton
+                      className="button button-outline"
+                      pendingLabel="Updating order…"
+                    >
                       {action === "accept" ? "Accept delivery" : "Cancel order"}
-                    </button>
+                    </SubmitButton>
                   </form>
                 )}
               </div>

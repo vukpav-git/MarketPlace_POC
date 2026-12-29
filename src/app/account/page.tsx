@@ -6,6 +6,7 @@ import {
   withMarketplaceReturn,
 } from "../../lib/service-return";
 import { startAccount } from "./actions";
+import { SubmitButton } from "../submit-button";
 
 export const metadata = { title: "Account" };
 
@@ -19,7 +20,7 @@ export default async function Account({
   const buyer = mode === "buyer";
   const register = buyer || mode === "register";
   return (
-    <div className="frame interior editor">
+    <div className="frame interior editor account-editor">
       <h1>
         {buyer
           ? "Create a buyer account"
@@ -82,9 +83,12 @@ export default async function Account({
           />
         </label>
         <div className="form-wide">
-          <button className="button button-primary">
+          <SubmitButton
+            className="button button-primary"
+            pendingLabel="Starting verification…"
+          >
             {register ? "Create account" : "Continue"}
-          </button>
+          </SubmitButton>
         </div>
         <Link
           className="text-link form-wide"

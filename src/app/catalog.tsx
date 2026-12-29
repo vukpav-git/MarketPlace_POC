@@ -29,16 +29,17 @@ const artworks: Record<string, string> = {
   "auction-video": "/images/landing/video-planning.webp",
 };
 
-export function ServiceArt({ listing }: { listing: Listing }) {
+export function ServiceArt({
+  listing,
+  sizes = "(max-width: 540px) 94vw, (max-width: 760px) 46vw, (max-width: 1100px) 42vw, 520px",
+}: {
+  listing: Listing;
+  sizes?: string;
+}) {
   const image = artworks[listing.id] ?? categoryArt[listing.category];
   return (
     <div className={`service-art tone-${listing.category}`}>
-      <Image
-        src={image}
-        alt=""
-        fill
-        sizes="(max-width: 540px) 94vw, (max-width: 760px) 46vw, (max-width: 1100px) 42vw, 520px"
-      />
+      <Image src={image} alt="" fill sizes={sizes} />
     </div>
   );
 }

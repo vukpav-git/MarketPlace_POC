@@ -45,7 +45,9 @@ export default async function OrderPage({
       <section className="panel commerce-checkout">
         <div className="section-head">
           <h2>Order summary</h2>
-          <span className="pill">{order.status}</span>
+          <span className="pill" data-status={order.status}>
+            {order.status}
+          </span>
         </div>
         <dl className="commerce-facts">
           <div>

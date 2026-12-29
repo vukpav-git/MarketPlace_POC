@@ -1,13 +1,14 @@
-.buying-hero {
-  background:
-    radial-gradient(ellipse at 12% 0%, #624299 0%, transparent 75%), #211a39;
+.buying .commerce-links {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+  gap: 8px;
 }
-.buying-hero p {
-  color: #f2e8ff;
+.buying .commerce-link {
+  min-height: 48px;
+  padding: 10px;
 }
 .buying .commerce-link[aria-current="page"] {
-  border-color: var(--focus);
-  background: var(--raised);
+  border-color: var(--raised-line);
+  background: var(--purple-soft);
 }
 .buying-history {
   margin-top: 12px;
@@ -15,6 +16,8 @@
 .buying-history summary {
   cursor: pointer;
   font-weight: 750;
+  min-height: 32px;
+  padding-block: 5px;
 }
 .buying-history ul {
   margin-top: 8px;

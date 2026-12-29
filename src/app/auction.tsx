@@ -10,6 +10,7 @@ import {
 } from "../lib/domain";
 import { claimAuction, placeAuctionBid } from "./actions";
 import { TestPaymentPicker } from "./test-payment-picker";
+import { SubmitButton } from "./submit-button";
 
 const deadline = new Intl.DateTimeFormat("en", {
   dateStyle: "medium",
@@ -112,7 +113,12 @@ export function AuctionBooking({
               required
             />
           </label>
-          <button className="button button-primary">Place bid</button>
+          <SubmitButton
+            className="button button-primary"
+            pendingLabel="Placing bid…"
+          >
+            Place bid
+          </SubmitButton>
         </form>
       )}
       {open && !buyer && nextBid <= 10000000 && (
@@ -143,9 +149,12 @@ export function AuctionBooking({
             <form action={claimAuction} className="mt-2">
               <input type="hidden" name="id" value={listing.id} />
               <TestPaymentPicker methods={methods} />
-              <button className="button button-primary w-full">
+              <SubmitButton
+                className="button button-primary w-full"
+                pendingLabel="Claiming auction…"
+              >
                 Claim with simulated payment
-              </button>
+              </SubmitButton>
             </form>
           )}
         </div>

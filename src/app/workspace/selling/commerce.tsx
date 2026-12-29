@@ -15,7 +15,9 @@ export function SaleRows({ orders }: { orders: OrderDetails[] }) {
       {orders.map((order) => (
         <article className="panel order-row commerce-sale" key={order.id}>
           <div>
-            <span className="pill">{order.status}</span>
+            <span className="pill" data-status={order.status}>
+              {order.status}
+            </span>
             <h3>{order.title}</h3>
             <p className="muted">
               {order.buyerName}

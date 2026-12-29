@@ -92,13 +92,19 @@ export async function claimAuction(form: FormData) {
 }
 
 export async function changeListingState(form: FormData) {
-  await mutation(workspace, workspace + "?notice=listing", (actor) => {
-    marketplace().setListingState(
-      actor,
-      field(form, "id"),
-      field(form, "state"),
-    );
-  });
+  const sellerDashboard = field(form, "origin") === "seller-dashboard";
+  const path = sellerDashboard ? "/workspace/selling" : workspace;
+  await mutation(
+    path,
+    path + "?notice=listing" + (sellerDashboard ? "#offers" : ""),
+    (actor) => {
+      marketplace().setListingState(
+        actor,
+        field(form, "id"),
+        field(form, "state"),
+      );
+    },
+  );
 }
 
 export async function buyListing(form: FormData) {

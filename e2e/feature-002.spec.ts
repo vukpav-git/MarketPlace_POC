@@ -2,8 +2,10 @@ import { expect, test } from "@playwright/test";
 
 test("registers with simulated MFA and completes a scoped agent listing journey", async ({
   page,
+  context,
   request,
 }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.goto("/account?mode=register");
   await page.getByLabel("Display name").fill("Feature Buyer");
   await page.getByLabel("Email").fill("features@example.test");
@@ -35,6 +37,8 @@ test("registers with simulated MFA and completes a scoped agent listing journey"
   await page.getByRole("button", { name: "Create token" }).click();
   const token = await page.getByTestId("agent-token").textContent();
   expect(token).toMatch(/^[\w-]{43}$/);
+  await page.getByRole("button", { name: "Copy token", exact: true }).click();
+  await expect(page.getByText("Token copied.", { exact: true })).toBeVisible();
   const path = "/api/v1/seller/services";
   const headers = {
     Authorization: "Bearer " + token,

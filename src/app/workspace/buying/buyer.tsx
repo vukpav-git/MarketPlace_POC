@@ -41,7 +41,7 @@ export function BuyerFrame({
       >
         {path === buying ? "Back to workspace" : "Back to buyer dashboard"}
       </Link>
-      <header className="commerce-hero buying-hero">
+      <header className="commerce-hero">
         <div>
           <h1>{title}</h1>
           <p>{subtitle}</p>

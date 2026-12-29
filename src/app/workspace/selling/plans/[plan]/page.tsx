@@ -6,6 +6,7 @@ import { isPlan, money, plans } from "../../../../../lib/domain";
 import { persona } from "../../../../../lib/server";
 import { withMarketplaceReturn } from "../../../../../lib/service-return";
 import { confirmSellerPlan } from "../actions";
+import { SubmitButton } from "../../../../submit-button";
 import "../../selling.css";
 
 export const metadata = { title: "Confirm seller plan" };
@@ -74,11 +75,14 @@ export default async function PlanCheckout({
           <form className="mt-4" action={confirmSellerPlan}>
             <input type="hidden" name="plan" value={plan} />
             <input type="hidden" name="key" value={randomUUID()} />
-            <button className="button button-primary">
+            <SubmitButton
+              className="button button-primary"
+              pendingLabel="Confirming plan…"
+            >
               {details.monthly
                 ? `Pay ${total} in simulation`
                 : "Confirm Free plan"}
-            </button>
+            </SubmitButton>
           </form>
         )}
         <p className="payment-note">
