@@ -8,5 +8,5 @@
 
 <!-- SPECKIT START -->
 
-Current feature plan: [006 Public Seller Profiles](specs/006-seller-profiles/plan.md).
+Current feature plan: [007 Seller Storefront and Commerce Workspace](specs/007-seller-commerce/plan.md).
 <!-- SPECKIT END -->
