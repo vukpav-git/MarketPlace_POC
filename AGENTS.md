@@ -8,5 +8,5 @@
 
 <!-- SPECKIT START -->
 
-Current feature plan: [005 Premium Landing Page](specs/005-premium-landing/plan.md).
+Current feature plan: [006 Public Seller Profiles](specs/006-seller-profiles/plan.md).
 <!-- SPECKIT END -->
