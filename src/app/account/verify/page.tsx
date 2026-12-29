@@ -1,0 +1,58 @@
+import Link from "next/link";
+import { cookies } from "next/headers";
+import { challengeCookie, marketplace } from "../../../lib/server";
+import { checkAccount } from "../actions";
+
+export default async function Verify({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string }>;
+}) {
+  const { error } = await searchParams;
+  const key = (await cookies()).get(challengeCookie)?.value;
+  const code = key && marketplace().identity.demoCode(key);
+  return (
+    <div className="frame interior editor">
+      <h1>Verify your sign-in</h1>
+      <p className="lead">
+        This local demo simulates MFA. Enter the one-time test code shown here.
+      </p>
+      {code ? (
+        <form className="panel listing-form" action={checkAccount}>
+          {error && (
+            <p role="alert" className="alert error form-wide">
+              {error.slice(0, 280)}
+            </p>
+          )}
+          <p className="form-wide">
+            Test code{" "}
+            <output className="pill" aria-label="Test code">
+              {code}
+            </output>
+          </p>
+          <label className="form-wide">
+            Verification code
+            <input
+              name="code"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              required
+              pattern="[0-9]{6}"
+              maxLength={6}
+            />
+          </label>
+          <div className="form-wide">
+            <button className="button button-primary">Verify sign-in</button>
+          </div>
+        </form>
+      ) : (
+        <div className="empty">
+          <p>This challenge has expired.</p>
+          <Link className="text-link" href="/account">
+            Sign in again
+          </Link>
+        </div>
+      )}
+    </div>
+  );
+}

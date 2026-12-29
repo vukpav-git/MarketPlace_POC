@@ -1,7 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { MarketError, type ListingInput } from "../lib/domain";
+import { isMarketError, MarketError, type ListingInput } from "../lib/domain";
 import { marketplace, persona, savePersona } from "../lib/server";
 
 const field = (form: FormData, key: string) => String(form.get(key) ?? "");
@@ -17,7 +17,7 @@ async function mutation(
   try {
     change(profile.id);
   } catch (error) {
-    if (!(error instanceof MarketError)) throw error;
+    if (!isMarketError(error)) throw error;
     redirect(path + "?error=" + encodeURIComponent(error.message));
   }
   redirect(done);
@@ -67,7 +67,7 @@ export async function buyListing(form: FormData) {
   try {
     order = marketplace().checkout(actor.id, id, field(form, "key"));
   } catch (error) {
-    if (!(error instanceof MarketError)) throw error;
+    if (!isMarketError(error)) throw error;
     redirect("/services/" + id + "?error=" + encodeURIComponent(error.message));
   }
   redirect(workspace + "?notice=checkout#order-" + order);

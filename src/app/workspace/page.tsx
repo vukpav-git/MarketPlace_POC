@@ -7,12 +7,15 @@ import {
   type Order,
   type Profile,
 } from "../../lib/domain";
-import { marketplace, persona } from "../../lib/server";
+import { accountId, marketplace, persona } from "../../lib/server";
 import { changeListingState, changeOrder, choosePersona } from "../actions";
+import { signOutAccount } from "../account/actions";
+import { providerNames, reservationExpired } from "../../lib/sandbox";
 
 export const metadata = { title: "Workspace" };
 const messages = {
   checkout: "Demo payment accepted. Your order is active.",
+  sandbox: "Sandbox payment verified. Your order is active.",
   published: "Your service is now published.",
   listing: "Listing availability updated.",
   order: "Order updated.",
@@ -21,7 +24,7 @@ const messages = {
 function actions(order: Order, actor: Profile) {
   if (order.status === "active") {
     if (actor.id === order.buyer)
-      return [{ key: "cancel", label: "Cancel order" }];
+      return order.sandbox ? [] : [{ key: "cancel", label: "Cancel order" }];
     if (order.attended < order.sessions)
       return [{ key: "session", label: "Record session" }];
     return [{ key: "deliver", label: "Mark delivered" }];
@@ -38,12 +41,14 @@ export default async function Workspace({
 }) {
   const { returnTo, error, notice } = await searchParams;
   const actor = await persona();
+  const account = await accountId();
+  const payments = account ? marketplace().pendingPayments(account) : [];
   const orders = actor ? marketplace().orders(actor.id) : [];
   const listings = actor ? marketplace().sellerListings(actor.id) : [];
   const message = Object.entries(messages).find(([key]) => key === notice)?.[1];
   return (
     <div className="frame interior workspace">
-      <p className="eyebrow">Local demo</p>
+      <p className="eyebrow">{account ? "Your account" : "Local demo"}</p>
       <div className="section-head workspace-head">
         <div>
           <h1>{actor ? actor.name + "’s workspace" : "Demo workspace"}</h1>
@@ -59,22 +64,36 @@ export default async function Workspace({
           </Link>
         )}
       </div>
-      <form className="panel persona-picker" action={choosePersona}>
-        <Settings2 size={20} />
-        <label htmlFor="persona">Demo profile</label>
-        <select id="persona" name="persona" defaultValue={actor?.id ?? "ava"}>
-          {demoProfiles.map((profile) => (
-            <option value={profile.id} key={profile.id}>
-              {profile.name} · {profile.plan}
-            </option>
-          ))}
-        </select>
-        <input type="hidden" name="returnTo" value={returnTo ?? ""} />
-        <button type="submit" className="button button-outline">
-          {actor || returnTo ? "Switch profile" : "Enter workspace"}{" "}
-          <ArrowRight size={16} />
-        </button>
-      </form>
+      {account ? (
+        <div className="panel persona-picker">
+          <Link href="/account/tokens" className="button button-outline">
+            Agent tokens
+          </Link>
+          <form action={signOutAccount}>
+            <button className="button button-outline">Sign out</button>
+          </form>
+        </div>
+      ) : (
+        <form className="panel persona-picker" action={choosePersona}>
+          <Settings2 size={20} />
+          <label htmlFor="persona">Demo profile</label>
+          <select id="persona" name="persona" defaultValue={actor?.id ?? "ava"}>
+            {demoProfiles.map((profile) => (
+              <option value={profile.id} key={profile.id}>
+                {profile.name} · {profile.plan}
+              </option>
+            ))}
+          </select>
+          <input type="hidden" name="returnTo" value={returnTo ?? ""} />
+          <button type="submit" className="button button-outline">
+            {actor || returnTo ? "Switch profile" : "Enter workspace"}{" "}
+            <ArrowRight size={16} />
+          </button>
+          <Link className="text-link" href="/account">
+            Sign in or create an account
+          </Link>
+        </form>
+      )}
       {error && (
         <p role="alert" className="alert error">
           {error.slice(0, 280)}
@@ -84,6 +103,32 @@ export default async function Workspace({
         <p role="status" className="alert success">
           {message}
         </p>
+      )}
+      {payments.length > 0 && (
+        <section className="workspace-section">
+          <h2>Sandbox payments</h2>
+          <div className="workspace-list mt-3">
+            {payments.map((payment) => (
+              <div className="panel order-row" key={payment.id}>
+                <div>
+                  <h3>{payment.title}</h3>
+                  <p className="muted">
+                    {providerNames[payment.provider]} ·{" "}
+                    {payment.state === "review"
+                      ? "Review required"
+                      : reservationExpired(payment)
+                        ? "Expired"
+                        : "Awaiting verification"}
+                  </p>
+                </div>
+                <span>{money(payment.total)}</span>
+                <Link className="text-link" href={"/payments/" + payment.id}>
+                  Open payment
+                </Link>
+              </div>
+            ))}
+          </div>
+        </section>
       )}
       {actor && (
         <>

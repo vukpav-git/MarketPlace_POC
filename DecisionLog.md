@@ -50,3 +50,12 @@
 - Decision: Default to the device appearance. Offer System, Light and Dark in the header, and render any override server-side from a cookie. Apply shared color tokens throughout the site.
 - Trade-off: An override applies to this browser. Navigation and refresh preserve it, and the System option returns control to the device.
 - Evidence: [Theme browser tests](e2e/theme.spec.ts) and [enterprise brief status](docs/enterprise-brief-status.md).
+
+### DEC-0007 — Feature 002 local identity and provider boundaries
+
+- Status: Accepted
+- Origin: User requested accounts, simulated MFA, Stripe and PayPal sandboxes, and agent writes.
+- Decision: Keep seeded personas and add isolated registered accounts. Require simulated MFA for registered sessions and password confirmation for narrow, expiring agent credentials. Preserve SQLite records through additive setup.
+- Decision: Use provider-hosted test checkout, reserve capacity transactionally, and activate the order only after matching server-side confirmation. Expired paid reservations require operator review.
+- Trade-offs: The displayed MFA code is intended for local presentation. The integrations cover buyer checkout, with local commission and earnings. Deploying a marketplace with real identity recovery, provider seller onboarding, transfers or subscription billing is separate scope.
+- Evidence: [Feature 002](specs/002-accounts-payments-agent/spec.md) and [operator guide](docs/feature-002.md).

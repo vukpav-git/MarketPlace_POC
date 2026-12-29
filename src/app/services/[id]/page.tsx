@@ -10,7 +10,13 @@ import {
 } from "lucide-react";
 import { notFound } from "next/navigation";
 import { categories, money } from "../../../lib/domain";
-import { marketplace, persona } from "../../../lib/server";
+import { accountId, marketplace, persona } from "../../../lib/server";
+import {
+  providerConfig,
+  providerNames,
+  type Provider,
+} from "../../../lib/sandbox";
+import { startSandbox } from "../../payments/actions";
 import { buyListing } from "../../actions";
 import { ServiceArt } from "../../catalog";
 
@@ -24,6 +30,11 @@ export default async function ServicePage({
   const { id } = await params;
   const { error } = await searchParams;
   const buyer = await persona();
+  const account = await accountId();
+  const config = providerConfig();
+  const providers = (Object.keys(providerNames) as Provider[]).filter(
+    (provider) => config[provider],
+  );
   const item = marketplace().listing(id);
   if (!item || (item.state !== "published" && buyer?.id !== item.seller))
     notFound();
@@ -89,9 +100,7 @@ export default async function ServicePage({
           {item.state === "published" &&
             item.available > 0 &&
             (buyer?.id === item.seller ? (
-              <p className="muted">
-                This service belongs to your current demo profile.
-              </p>
+              <p className="muted">This service belongs to your profile.</p>
             ) : buyer ? (
               <form action={buyListing}>
                 <input type="hidden" name="id" value={item.id} />
@@ -111,8 +120,40 @@ export default async function ServicePage({
                 Choose a demo buyer <ArrowRight size={17} />
               </Link>
             ))}
+          {!buyer && (
+            <Link className="text-link mt-2" href="/account">
+              Sign in for sandbox checkout
+            </Link>
+          )}
+          {account &&
+            item.seller !== account &&
+            item.state === "published" &&
+            item.available > 0 && (
+              <div className="mt-3 grid gap-2">
+                {providers.map((provider) => (
+                  <form key={provider} action={startSandbox}>
+                    <input type="hidden" name="id" value={item.id} />
+                    <input type="hidden" name="key" value={randomUUID()} />
+                    <input type="hidden" name="provider" value={provider} />
+                    <button
+                      className="button button-outline w-full"
+                      type="submit"
+                    >
+                      {providerNames[provider]}
+                    </button>
+                  </form>
+                ))}
+                {providers.length === 0 && (
+                  <p className="muted">
+                    Stripe and PayPal sandbox credentials are not configured.
+                    Local simulation is available.
+                  </p>
+                )}
+              </div>
+            )}
           <p className="payment-note">
-            <ShieldCheck size={16} /> Demo payments only. No card required.
+            <ShieldCheck size={16} /> Sandbox checkout and local simulation
+            only.
           </p>
         </aside>
       </div>

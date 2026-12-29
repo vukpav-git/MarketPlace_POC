@@ -1,0 +1,129 @@
+openapi: 3.1.0
+info:
+  title: Relay Seller Agent API
+  version: 1.0.0
+servers:
+  - url: http://127.0.0.1:3000/api/v1
+security:
+  - agentToken: []
+paths:
+  /seller/services:
+    get:
+      summary: List the caller's services
+      x-agent-scope: services:read
+      responses:
+        "200":
+          description: Owned listings including drafts and archived listings
+        default:
+          $ref: "#/components/responses/Error"
+    post:
+      summary: Create a draft with an idempotency key
+      x-agent-scope: services:create
+      parameters:
+        - in: header
+          name: Idempotency-Key
+          required: true
+          schema:
+            type: string
+            pattern: "^[A-Za-z0-9_.-]{1,100}$"
+      requestBody:
+        $ref: "#/components/requestBodies/Listing"
+      responses:
+        "201":
+          description: Created draft or the original listing for a replay
+        default:
+          $ref: "#/components/responses/Error"
+  /seller/services/{id}:
+    parameters:
+      - $ref: "#/components/parameters/ListingId"
+    patch:
+      summary: Replace the editable listing fields
+      x-agent-scope: services:update
+      requestBody:
+        $ref: "#/components/requestBodies/Listing"
+      responses:
+        "200":
+          description: Updated listing
+        default:
+          $ref: "#/components/responses/Error"
+  /seller/services/{id}/{operation}:
+    parameters:
+      - $ref: "#/components/parameters/ListingId"
+      - name: operation
+        in: path
+        required: true
+        schema:
+          type: string
+          enum: [publish, pause, archive]
+    post:
+      summary: Publish, pause or archive an owned listing
+      x-agent-scope: "services:{operation}"
+      responses:
+        "200":
+          description: Listing after the state change
+        default:
+          $ref: "#/components/responses/Error"
+components:
+  securitySchemes:
+    agentToken:
+      type: http
+      scheme: bearer
+  parameters:
+    ListingId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+  requestBodies:
+    Listing:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              [
+                title,
+                description,
+                category,
+                model,
+                price,
+                days,
+                capacity,
+                sessions,
+              ]
+            properties:
+              title: { type: string, minLength: 5, maxLength: 90 }
+              description: { type: string, minLength: 20, maxLength: 1600 }
+              category:
+                type: string
+                enum: [development, design, ai, video, marketing, learning]
+              model:
+                type: string
+                enum:
+                  [
+                    Fixed price,
+                    Hourly package,
+                    Sessions,
+                    Milestones,
+                    Custom offer,
+                  ]
+              price:
+                type: integer
+                minimum: 100
+                maximum: 10000000
+                description: USD cents
+              days: { type: integer, minimum: 1, maximum: 365 }
+              capacity: { type: integer, minimum: 1, maximum: 100 }
+              sessions: { type: integer, minimum: 0, maximum: 60 }
+  responses:
+    Error:
+      description: Invalid input, inaccessible listing, insufficient scope or conflicting state
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [error]
+            properties:
+              error: { type: string }

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Added registered local accounts with simulated MFA, scoped agent credentials and seller write endpoints.
+- Added Stripe and PayPal sandbox checkout adapters, capacity reservations and server-side payment verification.
+
 - Added site-wide System, Light and Dark appearance settings with a saved browser preference.
 - Documented the POC's coverage of the enterprise brief.
 

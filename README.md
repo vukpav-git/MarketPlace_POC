@@ -44,3 +44,5 @@ The catalog API is read-only. For example, visit [AI catalog as JSON](http://127
 See [DecisionLog.md](DecisionLog.md) for choices, [POC specification](specs/001-local-marketplace/spec.md) for evidence, [architecture](docs/architecture.md) for the enterprise database migration path, and [SECURITY.md](SECURITY.md) for the local trust model and release boundaries.
 
 The [enterprise brief status](docs/enterprise-brief-status.md) maps the POC and remaining work to the attached brief.
+
+[Feature 002](specs/002-accounts-payments-agent/spec.md) adds registered accounts with simulated MFA, agent listing writes and optional Stripe and PayPal sandbox checkout. See the [operator guide](docs/feature-002.md) for configuration and API examples.

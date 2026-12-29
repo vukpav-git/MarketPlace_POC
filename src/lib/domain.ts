@@ -24,7 +24,7 @@ export const models = [
   "Custom offer",
 ] as const;
 export type Model = (typeof models)[number];
-export type ListingState = "published" | "paused";
+export type ListingState = "published" | "paused" | "draft" | "archived";
 export type OrderStatus = "active" | "delivered" | "completed" | "cancelled";
 
 export interface Profile {
@@ -54,6 +54,7 @@ export interface Listing extends ListingInput {
   available: number;
 }
 export interface Order {
+  sandbox?: true;
   id: string;
   title: string;
   buyer: string;
@@ -116,7 +117,13 @@ export const money = (cents: number) =>
     maximumFractionDigits: cents % 100 ? 2 : 0,
   }).format(cents / 100);
 
-export class MarketError extends Error {}
+export class MarketError extends Error {
+  override readonly name = "MarketError";
+}
+
+export function isMarketError(error: unknown): error is MarketError {
+  return error instanceof Error && error.name === "MarketError";
+}
 
 export function validateListing(input: ListingInput) {
   if (
