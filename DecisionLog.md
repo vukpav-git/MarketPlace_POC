@@ -117,3 +117,12 @@
 - Decision: Keep saved methods to predefined test cards. Store fixture IDs on the buyer wallet and snapshot the display label on simulated purchases so receipts remain readable after removal.
 - Decision: Backfill sample activity into Ava's existing demo profile using stable identifiers. Initialize her wallet only once so card removal persists across restarts.
 - Evidence: [Feature 008](specs/008-buyer-workspace/spec.md), ownership and wallet tests, and mobile and registration browser flows.
+
+### DEC-0015 — Relay marketplace design system
+
+- Status: Accepted
+- Origin: The Feature 010 design and implementation pack requested a consistent redesign across the marketplace and workspace.
+- Decision: Reuse existing artwork, local fonts, icon package, and server-selected theme. Adopt semantic graphite and neutral surfaces, violet actions and sparing lime highlights. Compact the hero and category links to prioritize real offers.
+- Decision: Use an App Router workspace layout and native keyboard disclosure on smaller screens. Share pending buttons and seller offer rows. Compute plan highlights from actual commission and keep the existing price, quota, and ownership logic authoritative.
+- Decision: Archive the source prompts in `documents/`. Keep generated QA screenshots in ignored local artifacts and mask one-time MFA codes before screenshot capture.
+- Evidence: [Feature 010](specs/010-relay-design-system/spec.md), [visual QA](docs/design/Visual-QA-Report.md), and the existing checkout, order, and account test suites.
