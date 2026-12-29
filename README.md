@@ -23,7 +23,7 @@ Use the **Color theme** control in the header to choose System, Light or Dark. S
 4. Switch to **Nina Petrović** and publish a new service. Pause and reactivate it to show how the catalog follows listing availability.
 5. Open **Seller plans** to compare Free, Silver, Gold and Platinum. Subscription prices are displayed and persona plans are preset.
 
-The database contains nine synthetic services in six categories, five personas spanning all four plans, and one active and one completed sample order. The hourly, milestone and custom offer entries illustrate service formats and use a fixed-total checkout. Session packages track fulfillment counts.
+The database contains eleven synthetic services in six categories, including two auction examples, plus five personas spanning all four plans and sample orders in several states. The hourly, milestone and custom offer entries illustrate service formats. Session packages track fulfillment counts.
 
 ## Development and verification
 
@@ -48,3 +48,7 @@ The [enterprise brief status](docs/enterprise-brief-status.md) maps the POC and 
 [Feature 002](specs/002-accounts-payments-agent/spec.md) adds registered accounts with simulated MFA, agent listing writes and optional Stripe and PayPal sandbox checkout. See the [operator guide](docs/feature-002.md) for configuration and API examples.
 
 [Feature 003](specs/003-buyer-reviews/spec.md) adds buyer registration from a service and one written 1–5 review per completed purchase. The design system, product website and launch video services have four labeled demo reviews. To post a review during a demo, choose Ava Morgan and open her completed SEO purchase.
+
+[Feature 004](specs/004-service-auctions/spec.md) adds seven-day auctions. Select **Seven-day auction** when publishing and set the minimum selling price. Each bid must reach the minimum and exceed the current highest bid. The winner claims one service at their bid price using simulated checkout.
+
+For a demo, open **Review a portfolio for accessibility** to place a bid. Choose **Ava Morgan** and open **Your bids** to claim the ended **Plan the edit for a short product video** auction for $145.

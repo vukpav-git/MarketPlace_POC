@@ -67,3 +67,12 @@
 - Decision: Add a buyer entry point to the shared account flow. Return to a validated local service path after verification. Let the buyer post one review per completed order, with their public display name and up to 1,000 characters of text.
 - Decision: Seed four labeled reviews backed by completed demo orders. Include demo feedback in the rating summary with a visible label and keep Ava's completed SEO order available for a review demonstration.
 - Evidence: [Feature 003](specs/003-buyer-reviews/spec.md), SQLite review tests and browser registration and review journeys.
+
+### DEC-0009 — Time-limited auctions with an explicit winner claim
+
+- Status: Accepted
+- Origin: User request for seven-day bidding, a seller-defined minimum and a highest-bid winner.
+- Decision: Use a fixed 168-hour window and strictly increasing whole-cent bids. One auction sells one service. Snapshot the seller's commission at publication and use the winning bid as the order total.
+- Decision: The winning buyer explicitly claims through local simulated checkout. Keep published terms immutable, retain the publication in monthly quota history and release its active slot at close.
+- Trade-offs: A declined or unclaimed award remains with the winner. Bid withdrawal, automatic charging, provider-based auction checkout and automatic reassignment are outside Feature 004.
+- Evidence: [Feature 004](specs/004-service-auctions/spec.md), SQLite concurrency tests and browser auction journeys.

@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
 import {
+  auctionDuration,
   demoProfiles,
   MarketError,
   orderChange,
@@ -11,9 +12,10 @@ import {
   type ListingInput,
   type Order,
   type Profile,
+  type Pricing,
   type Review,
 } from "./domain.ts";
-import { seedListings, seedReviews } from "./seed.ts";
+import { seedAuctions, seedListings, seedReviews } from "./seed.ts";
 import { Identity, transact } from "./identity.ts";
 import type { Confirmation, Payment, Provider } from "./sandbox.ts";
 
@@ -64,10 +66,27 @@ CREATE TABLE IF NOT EXISTS reviews (
   created TEXT NOT NULL,
   demo INTEGER NOT NULL CHECK(demo IN (0, 1))
 ) STRICT;
+CREATE TABLE IF NOT EXISTS service_auctions (
+  listing TEXT PRIMARY KEY REFERENCES listings(id),
+  ends INTEGER NOT NULL,
+  commission INTEGER NOT NULL CHECK(commission BETWEEN 0 AND 100),
+  claimed_order TEXT UNIQUE REFERENCES orders(id)
+) STRICT;
+CREATE TABLE IF NOT EXISTS auction_bids (
+  listing TEXT NOT NULL REFERENCES service_auctions(listing),
+  buyer TEXT NOT NULL REFERENCES profiles(id),
+  amount INTEGER NOT NULL CHECK(amount BETWEEN 100 AND 10000000),
+  submitted INTEGER NOT NULL,
+  PRIMARY KEY(listing, amount)
+) STRICT;
+CREATE INDEX IF NOT EXISTS auction_bids_buyer ON auction_bids (buyer, listing);
 `;
 
 const selectListing = `SELECT l.id, l.title, l.description, l.seller, l.category, l.price,
   l.days, l.capacity, l.sessions, l.model, l.featured,
+  auction.ends AS auctionEnd, auction.claimed_order IS NOT NULL AS auctionClaimed,
+  (SELECT max(b.amount) FROM auction_bids b WHERE b.listing = l.id) AS auctionHigh,
+  (SELECT count(*) FROM auction_bids b WHERE b.listing = l.id) AS auctionCount,
   feedback.average AS ratingAverage, coalesce(feedback.total, 0) AS reviewCount,
   coalesce(feedback.demo, 0) AS demoReviewCount,
   CASE WHEN EXISTS (SELECT 1 FROM listing_archives a WHERE a.listing = l.id) THEN 'archived'
@@ -77,6 +96,7 @@ const selectListing = `SELECT l.id, l.title, l.description, l.seller, l.category
     (SELECT count(*) FROM sandbox_payments s WHERE s.listing = l.id
       AND s.state = 'pending' AND s.expires > unixepoch('subsec') * 1000) AS available
   FROM listings l JOIN profiles p ON l.seller = p.id
+  LEFT JOIN service_auctions auction ON auction.listing = l.id
   LEFT JOIN (
     SELECT o.listing, avg(r.rating) AS average, count(*) AS total, sum(r.demo) AS demo
     FROM reviews r JOIN orders o ON o.id = r.order_id GROUP BY o.listing
@@ -84,18 +104,43 @@ const selectListing = `SELECT l.id, l.title, l.description, l.seller, l.category
 const orderFields =
   "id, title, buyer, seller, total, fee, sellerAmount, status, sessions, attended";
 
-type ListingRow = Omit<Listing, "featured"> & { featured: number };
-const listingFromRow = (row: ListingRow): Listing => ({
+type ListingRow = Omit<Listing, "featured" | "auction"> & {
+  featured: number;
+  auctionEnd: number | null;
+  auctionClaimed: number;
+  auctionHigh: number | null;
+  auctionCount: number;
+};
+const listingFromRow = ({
+  featured,
+  auctionEnd,
+  auctionClaimed,
+  auctionHigh,
+  auctionCount,
+  ...row
+}: ListingRow): Listing => ({
   ...row,
-  featured: Boolean(row.featured),
+  featured: Boolean(featured),
+  ...(auctionEnd === null
+    ? {}
+    : {
+        auction: {
+          endsAt: auctionEnd,
+          highestBid: auctionHigh,
+          bidCount: auctionCount,
+          claimed: Boolean(auctionClaimed),
+        },
+      }),
 });
 const seedPublished = "2025-01-01";
 
 export class Marketplace {
   private db: DatabaseSync;
+  private clock: () => number;
   readonly identity: Identity;
 
-  constructor(path: string) {
+  constructor(path: string, clock = Date.now) {
+    this.clock = clock;
     this.db = new DatabaseSync(path);
     this.db.exec(
       "PRAGMA busy_timeout = 5000; PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;",
@@ -149,6 +194,7 @@ export class Marketplace {
         profiles.run(p.id, p.name, p.initials, p.plan, p.bio);
       for (const item of seedListings)
         this.putListing(item.id, item.seller, item, seedPublished);
+      this.seedAuctions();
       const orders = this.db
         .prepare(`INSERT INTO orders VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ON CONFLICT(id) DO NOTHING`);
@@ -219,6 +265,33 @@ export class Marketplace {
         );
       }
     });
+  }
+
+  private seedAuctions() {
+    const now = this.clock();
+    const day = auctionDuration / 7;
+    const auction = this.db.prepare(
+      "INSERT INTO service_auctions VALUES (?, ?, ?, NULL) ON CONFLICT(listing) DO NOTHING",
+    );
+    const bid = this.db.prepare("INSERT INTO auction_bids VALUES (?, ?, ?, ?)");
+    for (const item of seedAuctions) {
+      this.putListing(item.id, item.seller, item, seedPublished);
+      const opened = now - item.elapsedDays * day;
+      const created = auction.run(
+        item.id,
+        opened + auctionDuration,
+        this.sellerPlan(item.seller).commission,
+      );
+      if (created.changes === 0) continue;
+      for (const [index, offer] of item.bids.entries()) {
+        bid.run(
+          item.id,
+          offer.buyer,
+          offer.amount,
+          opened + (index + 1) * 60_000,
+        );
+      }
+    }
   }
 
   reviewableOrder(buyer: string, id: string) {
@@ -351,12 +424,13 @@ export class Marketplace {
     return plans[profile.plan];
   }
 
-  private assertActiveRoom(seller: string, quota: number) {
+  private assertActiveRoom(seller: string, quota: number, now: number) {
     const row = this.db
       .prepare(
-        "SELECT count(*) AS used FROM listings WHERE seller = ? AND state = 'published'",
+        `SELECT count(*) AS used FROM listings l WHERE l.seller = ? AND l.state = 'published'
+         AND NOT EXISTS (SELECT 1 FROM service_auctions a WHERE a.listing = l.id AND a.ends <= ?)`,
       )
-      .get(seller);
+      .get(seller, now);
     if (Number(row?.used) >= quota)
       throw new MarketError("Active listing quota reached.");
   }
@@ -370,16 +444,27 @@ export class Marketplace {
       .get(seller, now.slice(0, 7));
     if (Number(count?.used) >= quota)
       throw new MarketError("Monthly publication quota reached.");
-    this.assertActiveRoom(seller, quota);
+    this.assertActiveRoom(seller, quota, Date.parse(now));
   }
 
-  publish(seller: string, input: ListingInput): string {
-    validateListing(input);
+  publish(
+    seller: string,
+    input: ListingInput,
+    pricing: Pricing = "fixed",
+  ): string {
+    const terms = pricing === "auction" ? { ...input, capacity: 1 } : input;
+    validateListing(terms);
     return this.transaction(() => {
-      const now = new Date().toISOString();
-      this.assertPublicationRoom(seller, now);
+      const now = this.clock();
+      const published = new Date(now).toISOString();
+      this.assertPublicationRoom(seller, published);
       const id = randomUUID();
-      this.putListing(id, seller, { ...input, featured: false }, now);
+      this.putListing(id, seller, { ...terms, featured: false }, published);
+      if (pricing === "auction") {
+        this.db
+          .prepare("INSERT INTO service_auctions VALUES (?, ?, ?, NULL)")
+          .run(id, now + auctionDuration, this.sellerPlan(seller).commission);
+      }
       return id;
     });
   }
@@ -415,6 +500,8 @@ export class Marketplace {
       const item = this.listing(id);
       if (item?.seller !== seller)
         throw new MarketError("Listing ownership is required.");
+      if (item.auction)
+        throw new MarketError("Published auction terms cannot be changed.");
       if (item.state === "archived")
         throw new MarketError("Archived listings cannot be changed.");
       if (
@@ -451,8 +538,19 @@ export class Marketplace {
 
   archiveListing(seller: string, id: string) {
     this.transaction(() => {
-      if (this.listing(id)?.seller !== seller)
+      const item = this.listing(id);
+      if (item?.seller !== seller)
         throw new MarketError("Listing ownership is required.");
+      const auction = item.auction;
+      if (
+        auction &&
+        (auction.endsAt > this.clock() ||
+          (auction.bidCount > 0 && !auction.claimed))
+      ) {
+        throw new MarketError(
+          "Archive the auction after it ends without bids or the winner claims it.",
+        );
+      }
       this.db
         .prepare(
           "INSERT INTO listing_archives VALUES (?, ?) ON CONFLICT(listing) DO NOTHING",
@@ -471,12 +569,14 @@ export class Marketplace {
       const item = this.listing(id);
       if (item?.seller !== seller)
         throw new MarketError("Listing ownership is required.");
+      if (item.auction)
+        throw new MarketError("An auction cannot be paused or reactivated.");
       if (item.state === "archived")
         throw new MarketError("Archived listings cannot be changed.");
       if (item.state === "draft") {
         if (state === "paused")
           throw new MarketError("Publish the draft before pausing it.");
-        const now = new Date().toISOString();
+        const now = new Date(this.clock()).toISOString();
         this.assertPublicationRoom(seller, now);
         this.db
           .prepare(
@@ -486,10 +586,118 @@ export class Marketplace {
         return;
       }
       if (state === "published" && item.state !== state)
-        this.assertActiveRoom(seller, this.sellerPlan(seller).quota);
+        this.assertActiveRoom(
+          seller,
+          this.sellerPlan(seller).quota,
+          this.clock(),
+        );
       this.db
         .prepare("UPDATE listings SET state = ? WHERE id = ?")
         .run(state, id);
+    });
+  }
+
+  private highestBid(listing: string) {
+    return this.db
+      .prepare(
+        "SELECT buyer, amount FROM auction_bids WHERE listing = ? ORDER BY amount DESC LIMIT 1",
+      )
+      .get(listing) as { buyer: string; amount: number } | undefined;
+  }
+
+  auctionViewer(buyer: string, listing: string) {
+    const auction = this.db
+      .prepare("SELECT claimed_order FROM service_auctions WHERE listing = ?")
+      .get(listing) as { claimed_order: string | null } | undefined;
+    if (!auction) return undefined;
+    const leading = this.highestBid(listing)?.buyer === buyer;
+    return { leading, order: leading ? auction.claimed_order : null };
+  }
+
+  auctionBids(buyer: string) {
+    const rows = this.db
+      .prepare(
+        `SELECT l.id AS listing, l.title, a.ends AS endsAt,
+        max(b.amount) AS ownBid, (SELECT max(other.amount) FROM auction_bids other WHERE other.listing = l.id) AS highest,
+        a.claimed_order AS claimedOrder
+      FROM auction_bids b JOIN listings l ON l.id = b.listing JOIN service_auctions a ON a.listing = l.id
+      WHERE b.buyer = ? GROUP BY l.id ORDER BY a.ends DESC`,
+      )
+      .all(buyer) as unknown as {
+      listing: string;
+      title: string;
+      endsAt: number;
+      ownBid: number;
+      highest: number;
+      claimedOrder: string | null;
+    }[];
+    const now = this.clock();
+    return rows.map(({ highest, claimedOrder, ...row }) => ({
+      ...row,
+      leading: row.ownBid === highest,
+      open: row.endsAt > now,
+      order: row.ownBid === highest ? claimedOrder : null,
+    }));
+  }
+
+  placeBid(buyer: string, id: string, amount: number) {
+    if (!Number.isInteger(amount) || amount < 100 || amount > 10000000)
+      throw new MarketError(
+        "Enter a bid amount between $1 and $100,000 in whole cents.",
+      );
+    this.transaction(() => {
+      const item = this.listing(id);
+      if (item?.state !== "published" || !item.auction)
+        throw new MarketError("Auction unavailable.");
+      const now = this.clock();
+      if (item.auction.endsAt <= now)
+        throw new MarketError("Bidding is closed.");
+      if (item.seller === buyer)
+        throw new MarketError("You cannot bid on your own service.");
+      if (amount < item.price)
+        throw new MarketError("The bid is below the minimum selling price.");
+      if (item.auction.highestBid !== null && amount <= item.auction.highestBid)
+        throw new MarketError(
+          "Enter a bid higher than the current highest bid.",
+        );
+      this.db
+        .prepare("INSERT INTO auction_bids VALUES (?, ?, ?, ?)")
+        .run(id, buyer, amount, now);
+    });
+  }
+
+  claimAuction(buyer: string, id: string): string {
+    return this.transaction(() => {
+      const item = this.listing(id);
+      const auction = this.db
+        .prepare(
+          "SELECT ends, commission, claimed_order FROM service_auctions WHERE listing = ?",
+        )
+        .get(id) as
+        | { ends: number; commission: number; claimed_order: string | null }
+        | undefined;
+      if (!item || !auction) throw new MarketError("Auction unavailable.");
+      if (auction.ends > this.clock())
+        throw new MarketError("Bidding has not closed yet.");
+      const winner = this.highestBid(id);
+      if (winner?.buyer !== buyer)
+        throw new MarketError(
+          "Only the highest bidder can claim this service.",
+        );
+      if (auction.claimed_order) return auction.claimed_order;
+      const order = this.createSimulatedOrder(
+        buyer,
+        item,
+        winner.amount,
+        auction.commission,
+        randomUUID(),
+      );
+      this.db
+        .prepare(
+          "UPDATE service_auctions SET claimed_order = ? WHERE listing = ?",
+        )
+        .run(order, id);
+      return order;
     });
   }
 
@@ -512,32 +720,48 @@ export class Marketplace {
       const listing = this.listing(id);
       if (listing?.state !== "published")
         throw new MarketError("This service is unavailable.");
+      if (listing.auction)
+        throw new MarketError("This auction must be claimed by its winner.");
       if (listing.seller === buyer)
         throw new MarketError("You cannot buy your own service.");
       if (listing.available < 1)
         throw new MarketError("This service is at capacity.");
-      const fee = Math.round(
-        (listing.price * this.sellerPlan(listing.seller).commission) / 100,
+      return this.createSimulatedOrder(
+        buyer,
+        listing,
+        listing.price,
+        this.sellerPlan(listing.seller).commission,
+        key,
       );
-      const order = randomUUID();
-      this.db
-        .prepare(
-          `INSERT INTO orders VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'active', ?, 0, ?)`,
-        )
-        .run(
-          order,
-          id,
-          buyer,
-          listing.seller,
-          listing.title,
-          listing.price,
-          fee,
-          listing.price - fee,
-          listing.sessions,
-          key,
-        );
-      return order;
     });
+  }
+
+  private createSimulatedOrder(
+    buyer: string,
+    listing: Listing,
+    total: number,
+    commission: number,
+    key: string,
+  ) {
+    const fee = Math.round((total * commission) / 100);
+    const order = randomUUID();
+    this.db
+      .prepare(
+        `INSERT INTO orders VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'active', ?, 0, ?)`,
+      )
+      .run(
+        order,
+        listing.id,
+        buyer,
+        listing.seller,
+        listing.title,
+        total,
+        fee,
+        total - fee,
+        listing.sessions,
+        key,
+      );
+    return order;
   }
 
   reserveSandbox(
@@ -562,6 +786,10 @@ export class Marketplace {
         return previous;
       }
       const listing = this.listing(id);
+      if (listing?.auction)
+        throw new MarketError(
+          "This auction must be claimed by its winner using local simulation.",
+        );
       if (
         listing?.state !== "published" ||
         listing.seller === buyer ||

@@ -8,6 +8,13 @@ import { serviceReturn } from "../lib/service-return";
 const field = (form: FormData, key: string) => String(form.get(key) ?? "");
 const workspace = "/workspace";
 
+function usdCents(value: string) {
+  const price = value.trim();
+  if (!/^\d{1,6}(\.\d{1,2})?$/.test(price))
+    throw new MarketError("Enter a valid USD amount.");
+  return Math.round(Number(price) * 100);
+}
+
 async function mutation(
   path: string,
   done: string,
@@ -31,21 +38,53 @@ export async function choosePersona(form: FormData) {
 
 export async function publishListing(form: FormData) {
   await mutation("/workspace/new", workspace + "?notice=published", (actor) => {
-    const price = field(form, "price").trim();
-    if (!/^\d{1,6}(\.\d{1,2})?$/.test(price))
-      throw new MarketError("Enter a valid USD price.");
-    marketplace().publish(actor, {
-      title: field(form, "title"),
-      description: field(form, "description"),
-      category: field(form, "category") as ListingInput["category"],
-      model: field(form, "model") as ListingInput["model"],
-      price: Math.round(Number(price) * 100),
-      capacity: Number(field(form, "capacity")),
-      days: Number(field(form, "days")),
-      sessions: Number(field(form, "sessions")),
-      featured: false,
-    });
+    const pricing = field(form, "pricing") || "fixed";
+    if (pricing !== "fixed" && pricing !== "auction")
+      throw new MarketError("Choose a pricing type.");
+    marketplace().publish(
+      actor,
+      {
+        title: field(form, "title"),
+        description: field(form, "description"),
+        category: field(form, "category") as ListingInput["category"],
+        model: field(form, "model") as ListingInput["model"],
+        price: usdCents(field(form, "price")),
+        capacity: Number(field(form, "capacity")),
+        days: Number(field(form, "days")),
+        sessions: Number(field(form, "sessions")),
+        featured: false,
+      },
+      pricing,
+    );
   });
+}
+
+export async function placeAuctionBid(form: FormData) {
+  const path = serviceReturn("/services/" + field(form, "id"));
+  if (!path) redirect("/");
+  await mutation(path, path + "?notice=bid", (actor) => {
+    marketplace().placeBid(
+      actor,
+      field(form, "id"),
+      usdCents(field(form, "amount")),
+    );
+  });
+}
+
+export async function claimAuction(form: FormData) {
+  const id = field(form, "id");
+  const path = serviceReturn("/services/" + id);
+  if (!path) redirect("/");
+  const buyer = await persona();
+  if (!buyer) redirect(workspace);
+  let order: string;
+  try {
+    order = marketplace().claimAuction(buyer.id, id);
+  } catch (error) {
+    if (!isMarketError(error)) throw error;
+    redirect(path + "?error=" + encodeURIComponent(error.message));
+  }
+  redirect(workspace + "?notice=auction#order-" + order);
 }
 
 export async function changeListingState(form: FormData) {

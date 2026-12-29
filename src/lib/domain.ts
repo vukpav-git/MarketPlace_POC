@@ -25,6 +25,17 @@ export const models = [
 ] as const;
 export type Model = (typeof models)[number];
 export type ListingState = "published" | "paused" | "draft" | "archived";
+export type Pricing = "fixed" | "auction";
+export const auctionDuration = 7 * 24 * 60 * 60 * 1000;
+export interface AuctionSummary {
+  endsAt: number;
+  highestBid: number | null;
+  bidCount: number;
+  claimed: boolean;
+}
+export function auctionIsOpen(auction: AuctionSummary) {
+  return auction.endsAt > Date.now();
+}
 export type OrderStatus = "active" | "delivered" | "completed" | "cancelled";
 
 export interface Profile {
@@ -46,6 +57,7 @@ export interface ListingInput {
   featured: boolean;
 }
 export interface Listing extends ListingInput {
+  auction?: AuctionSummary;
   id: string;
   seller: string;
   name: string;

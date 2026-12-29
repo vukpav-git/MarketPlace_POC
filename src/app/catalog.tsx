@@ -10,7 +10,13 @@ import {
   Palette,
   Sparkles,
 } from "lucide-react";
-import { categories, money, type Category, type Listing } from "../lib/domain";
+import {
+  auctionIsOpen,
+  categories,
+  money,
+  type Category,
+  type Listing,
+} from "../lib/domain";
 import { ServiceRating } from "./reviews";
 
 export const categoryIcons = {
@@ -48,6 +54,8 @@ export function ServiceArt({ listing }: { listing: Listing }) {
 }
 
 export function ServiceCard({ listing }: { listing: Listing }) {
+  const auction = listing.auction;
+  const open = auction && auctionIsOpen(auction);
   return (
     <article className="service-card">
       <Link
@@ -61,7 +69,13 @@ export function ServiceCard({ listing }: { listing: Listing }) {
       <div className="service-body">
         <div className="card-meta">
           <span className="category-name">{categories[listing.category]}</span>
-          <span>{listing.model}</span>
+          <span>
+            {auction
+              ? open
+                ? "Auction open"
+                : "Auction ended"
+              : listing.model}
+          </span>
         </div>
         <h3>
           <Link href={"/services/" + listing.id}>
@@ -83,7 +97,20 @@ export function ServiceCard({ listing }: { listing: Listing }) {
           <span>
             <Clock3 size={15} /> {listing.days} days
           </span>
-          <span className="price">{money(listing.price)}</span>
+          <span className="text-right">
+            {auction && (
+              <span className="muted mr-1.5">
+                {auction.highestBid === null
+                  ? "Minimum"
+                  : open
+                    ? "Highest bid"
+                    : "Winning bid"}
+              </span>
+            )}
+            <span className="price">
+              {money(auction?.highestBid ?? listing.price)}
+            </span>
+          </span>
         </div>
       </div>
     </article>

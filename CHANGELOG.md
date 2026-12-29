@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added seven-day service auctions with seller-set minimums, buyer bidding, winner-only simulated checkout and two seeded examples.
+
 - Added buyer registration from service pages, written 1–5 reviews for completed purchases, and four labeled example reviews.
 
 - Added registered local accounts with simulated MFA, scoped agent credentials and seller write endpoints.

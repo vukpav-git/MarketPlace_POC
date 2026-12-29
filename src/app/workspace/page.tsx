@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, Plus, Settings2 } from "lucide-react";
 import {
+  auctionIsOpen,
   demoProfiles,
   money,
   plans,
@@ -15,6 +16,7 @@ import { providerNames, reservationExpired } from "../../lib/sandbox";
 export const metadata = { title: "Workspace" };
 const messages = {
   checkout: "Demo payment accepted. Your order is active.",
+  auction: "Auction claimed. Your order is active.",
   sandbox: "Sandbox payment verified. Your order is active.",
   published: "Your service is now published.",
   listing: "Listing availability updated.",
@@ -45,6 +47,7 @@ export default async function Workspace({
   const account = await accountId();
   const payments = account ? marketplace().pendingPayments(account) : [];
   const orders = actor ? marketplace().orders(actor.id) : [];
+  const bids = actor ? marketplace().auctionBids(actor.id) : [];
   const reviewed = actor
     ? marketplace().reviewedOrders(actor.id)
     : new Map<string, string | null>();
@@ -139,6 +142,50 @@ export default async function Workspace({
       )}
       {actor && (
         <>
+          {bids.length > 0 && (
+            <section
+              className="workspace-section"
+              aria-labelledby="bids-heading"
+            >
+              <div className="section-head">
+                <h2 id="bids-heading">Your bids</h2>
+              </div>
+              <div className="workspace-list">
+                {bids.map((bid) => (
+                  <article className="panel order-row" key={bid.listing}>
+                    <div>
+                      <span className="pill">
+                        {bid.open
+                          ? bid.leading
+                            ? "Highest bid"
+                            : "Outbid"
+                          : bid.leading
+                            ? "You won"
+                            : "Auction ended"}
+                      </span>
+                      <h3>{bid.title}</h3>
+                    </div>
+                    <strong>{money(bid.ownBid)}</strong>
+                    {bid.order ? (
+                      <Link
+                        className="button button-outline row-actions"
+                        href={"#order-" + bid.order}
+                      >
+                        View order
+                      </Link>
+                    ) : (
+                      <Link
+                        className="button button-outline row-actions"
+                        href={"/services/" + bid.listing}
+                      >
+                        View auction
+                      </Link>
+                    )}
+                  </article>
+                ))}
+              </div>
+            </section>
+          )}
           <section
             className="workspace-section"
             aria-labelledby="orders-heading"
@@ -238,7 +285,13 @@ export default async function Workspace({
                 <h2 id="listings-heading">Your listings</h2>
                 <p>
                   {actor.plan} plan ·{" "}
-                  {listings.filter((item) => item.state === "published").length}{" "}
+                  {
+                    listings.filter(
+                      (item) =>
+                        item.state === "published" &&
+                        (!item.auction || auctionIsOpen(item.auction)),
+                    ).length
+                  }{" "}
                   of {plans[actor.plan].quota} active
                 </p>
               </div>
@@ -253,26 +306,37 @@ export default async function Workspace({
                     <div>
                       <div className="row-meta">
                         <span className="pill">{item.state}</span>
-                        <span>{item.model}</span>
+                        <span>
+                          {item.auction
+                            ? auctionIsOpen(item.auction)
+                              ? "Auction open"
+                              : "Auction ended"
+                            : item.model}
+                        </span>
                       </div>
                       <h3>
                         <Link href={"/services/" + item.id}>{item.title}</Link>
                       </h3>
                     </div>
-                    <strong>{money(item.price)}</strong>
-                    <form action={changeListingState} className="row-actions">
-                      <input type="hidden" name="id" value={item.id} />
-                      <input
-                        type="hidden"
-                        name="state"
-                        value={
-                          item.state === "published" ? "paused" : "published"
-                        }
-                      />
-                      <button className="button button-outline" type="submit">
-                        {item.state === "published" ? "Pause" : "Reactivate"}
-                      </button>
-                    </form>
+                    <strong>
+                      {item.auction && <span className="muted">Minimum </span>}
+                      {money(item.price)}
+                    </strong>
+                    {!item.auction && (
+                      <form action={changeListingState} className="row-actions">
+                        <input type="hidden" name="id" value={item.id} />
+                        <input
+                          type="hidden"
+                          name="state"
+                          value={
+                            item.state === "published" ? "paused" : "published"
+                          }
+                        />
+                        <button className="button button-outline" type="submit">
+                          {item.state === "published" ? "Pause" : "Reactivate"}
+                        </button>
+                      </form>
+                    )}
                   </article>
                 ))}
               </div>

@@ -46,7 +46,7 @@ test("catalog seed is repeatable, searchable, and excludes paused listings", () 
   fixture((db) => {
     db.seed();
     db.seed();
-    assert.equal(db.catalog({}).length, 9);
+    assert.equal(db.catalog({}).length, 11);
     assert.ok(db.catalog({ q: "aUtOmAtIoN", category: "ai" }).length);
     assert.deepEqual(db.catalog({ category: "other" }), []);
     const prices = db.catalog({ sort: "price" }).map((item) => item.price);

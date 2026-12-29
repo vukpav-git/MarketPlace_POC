@@ -167,3 +167,46 @@ export const seedReviews = [
       "The edit gave our footage a clear story and the captions were accurate. The first cut needed a little more breathing room.",
   },
 ];
+
+export const seedAuctions = [
+  {
+    id: "auction-accessibility",
+    seller: "nina",
+    title: "Review a portfolio for accessibility",
+    description:
+      "Get a prioritized accessibility review of a small portfolio site, with examples and a short written action plan.",
+    category: "design",
+    price: 9000,
+    days: 4,
+    capacity: 1,
+    sessions: 0,
+    model: "Fixed price",
+    featured: false,
+    elapsedDays: 2,
+    bids: [{ buyer: "maya", amount: 11000 }],
+  },
+  {
+    id: "auction-video",
+    seller: "sam",
+    title: "Plan the edit for a short product video",
+    description:
+      "Turn your raw footage into a practical editing plan with a short shot list, pacing notes and caption guidance.",
+    category: "video",
+    price: 8500,
+    days: 5,
+    capacity: 1,
+    sessions: 0,
+    model: "Fixed price",
+    featured: false,
+    elapsedDays: 8,
+    bids: [
+      { buyer: "leo", amount: 12500 },
+      { buyer: "ava", amount: 14500 },
+    ],
+  },
+] satisfies (ListingInput & {
+  id: string;
+  seller: string;
+  elapsedDays: number;
+  bids: { buyer: string; amount: number }[];
+})[];

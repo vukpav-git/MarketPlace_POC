@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { categories, models } from "../../../lib/domain";
 import { persona } from "../../../lib/server";
 import { publishListing } from "../../actions";
+import { PricingFields } from "./pricing-fields";
 
 export const metadata = { title: "Publish a service" };
 
@@ -63,17 +64,7 @@ export default async function NewListing({
             rows={4}
           />
         </label>
-        <label>
-          Total price (USD)
-          <input
-            name="price"
-            type="number"
-            min="1"
-            max="100000"
-            step="0.01"
-            required
-          />
-        </label>
+        <PricingFields />
         <label>
           Delivery days
           <input
@@ -82,17 +73,6 @@ export default async function NewListing({
             min="1"
             max="365"
             defaultValue="7"
-            required
-          />
-        </label>
-        <label>
-          Concurrent openings
-          <input
-            name="capacity"
-            type="number"
-            min="1"
-            max="100"
-            defaultValue="2"
             required
           />
         </label>
