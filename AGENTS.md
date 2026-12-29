@@ -8,5 +8,5 @@
 
 <!-- SPECKIT START -->
 
-Current feature plan: [003 Buyer Registration and Reviews](specs/003-buyer-reviews/plan.md).
+Current feature plan: [004 Seven-Day Service Auctions](specs/004-service-auctions/plan.md).
 <!-- SPECKIT END -->
