@@ -8,5 +8,5 @@
 
 <!-- SPECKIT START -->
 
-Current feature plan: [004 Seven-Day Service Auctions](specs/004-service-auctions/plan.md).
+Current feature plan: [005 Premium Landing Page](specs/005-premium-landing/plan.md).
 <!-- SPECKIT END -->
