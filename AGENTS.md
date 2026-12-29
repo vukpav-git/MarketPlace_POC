@@ -8,5 +8,5 @@
 
 <!-- SPECKIT START -->
 
-Current feature plan: [007 Seller Storefront and Commerce Workspace](specs/007-seller-commerce/plan.md).
+Current feature plan: [008 Buyer Workspace](specs/008-buyer-workspace/plan.md).
 <!-- SPECKIT END -->
