@@ -8,5 +8,5 @@
 
 <!-- SPECKIT START -->
 
-Current feature plan: [010 Relay Design System and UX Redesign](specs/010-relay-design-system/plan.md).
+Current feature plan: [011 Unified account](specs/011-unified-account/plan.md).
 <!-- SPECKIT END -->
