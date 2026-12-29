@@ -1,6 +1,10 @@
 import type { NextConfig } from "next";
 
 const config: NextConfig = {
+  outputFileTracingExcludes: {
+    "/*": ["./.data/**/*"],
+    "next-server": ["./.data/**/*"],
+  },
   poweredByHeader: false,
   devIndicators: false,
   async headers() {
