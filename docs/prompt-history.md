@@ -121,3 +121,11 @@ This history uses the user messages available in the project conversation, the t
 **Implementation.** The refresh consolidated setup, operations, route descriptions, requirements, and known gaps. The diagrams are generated from repository-backed Archify inputs, and the verification report records the test and security evidence for the refresh.
 
 **Evidence.** [README](../README.md), [Spec Kit index](../specs/README.md), [verification](verification.md), [security](../SECURITY.md).
+
+## 16. Feature 012 — sign into demo profiles and show what needs attention
+
+**Request.** Make switching sample profiles sign in as the selected user, give signed-in visitors a homepage bell for urgent and recent sales and bidding activity, and commit enough synthetic data for a long-running presentation.
+
+**Implementation.** The Workspace picker now creates a session for the selected demo profile. The homepage bell refreshes a private activity feed from owned orders and relevant bids. Stable fixtures add order and review history, with an isolated demo database that can be retired after the presentation.
+
+**Evidence.** [Feature 012](../specs/012-demo-sessions-activity/spec.md), [presentation setup](usage.md#configure-an-isolated-presentation-deployment).

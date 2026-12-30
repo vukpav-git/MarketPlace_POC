@@ -13,11 +13,13 @@ npm run dev
 
 Open [Relay](http://127.0.0.1:3000). For a production build, use `npm run build` and `npm start`. The first request creates and seeds `.data/relay-demo.sqlite`.
 
-- Choose **Workspace** to present the seeded demo. Ava Morgan has buyer activity, Nina Petrović has a public seller profile, Leo Park has sales history, and Sam Rivera has a session package.
-- Choose **Sign in** to register with simulated MFA. **My account** brings Buying and Selling together. The header displays the signed-in name.
+- Choose **Workspace** and pick a demo profile to sign in. Ava Morgan has bidding and purchase activity, Nina Petrović has a public seller profile, Leo Park has sales history, and Sam Rivera has a session package.
+- Choose **Sign in** to register with simulated MFA. **My account** brings Buying and Selling together. The header displays the signed-in name and a notification bell for orders and bids.
 - Use **Seller plans**, the category shortcuts, or an auction detail page to show pricing and bidding. **Color theme** supports System, Light, and Dark.
 
 See [Run and present Relay](docs/usage.md) for the walkthrough, plan limits, all user-facing routes, and database reset steps.
+
+The [versioned demo fixtures](src/lib/seed.ts) populate an isolated presentation deployment when demo mode is enabled. See the [presentation deployment settings](docs/usage.md#configure-an-isolated-presentation-deployment).
 
 ## System diagrams
 

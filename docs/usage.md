@@ -6,14 +6,14 @@ Use Node.js 26 and npm with the committed lockfile. Run `npm ci` when installing
 
 The first request creates and seeds `.data/relay-demo.sqlite`. Subsequent requests keep local accounts, offers, and orders. Browser tests isolate their data in separate `relay-e2e-*.sqlite` files. The runtime excludes the data directory from production file traces. Keep the build on loopback and use synthetic data.
 
-The header's **Color theme** control supports System, Light, and Dark. Signed-out visitors see **Sign in** and can choose **Workspace** to use a local demo profile. Registered users see their name and **My account**.
+The header's **Color theme** control supports System, Light, and Dark. Signed-out visitors can choose **Workspace** to sign in as a synthetic profile or **Sign in** to use an email account. Signed-in users see their name, **My account**, and a notification bell. The bell shows up to six items needing attention and six recent updates, with links to the relevant order or offer. Opening it refreshes the list. The dot indicates outstanding action.
 
 ## Demonstration paths
 
 1. **Buy and sell with one account.** Create an account from the homepage. Enter the displayed simulated MFA code. **My account** offers Buying and Selling on one page. Publish a fixed-price service from Selling and purchase another seller's offer from Buying.
 2. **Fulfill a fixed-price order.** In demo Workspace choose Ava Morgan. Open **Build an AI workflow for your business** and simulate checkout. Switch to Maya Chen and mark it delivered. Switch to Ava and accept it. At the seeded Platinum commission, the $620 order records a $124 fee and $496 seller share.
 3. **Walk through an auction.** Open **Review a portfolio for accessibility** on a fresh seed for active bidding. Ava can claim the ended **Plan the edit for a short product video** auction for $145. If the open example has already reached its deadline, publish a fresh auction to demonstrate bidding.
-4. **Show an account with history.** Ava has orders and reviews in the buyer workspace and a predefined test Visa. Leo Park has completed, delivered, and cancelled sales in the seller workspace. Nina Petrović has a public storefront with skills and feedback. Sam Rivera has a seeded guitar package with session progress.
+4. **Show an account with history.** Ava has orders and reviews in the buyer workspace and a predefined test Visa. Leo Park has completed, delivered, and cancelled sales in the seller workspace. Nina Petrović has a public storefront with skills and feedback. Sam Rivera has a seeded guitar package with session progress. Open the home bell as Ava to show an auction win and a delivery to accept, then switch to Sam to show the session that needs recording.
 5. **Compare seller plans.** Open **Seller plans**, select a paid offer, and confirm the simulated 30-day term. Open **Plan & billing** to view the receipt and expiration.
 
 | Tier     |      Local price | New listings per UTC month | Active offers | Commission |
@@ -24,6 +24,12 @@ The header's **Color theme** control supports System, Light, and Dark. Signed-ou
 | Platinum | $100 per 30 days |                         10 |            10 |        20% |
 
 Local checkout does not require provider credentials. [Feature 002 setup](feature-002.md) covers optional Stripe and PayPal sandbox configuration and agent-token API use.
+
+### Configure an isolated presentation deployment
+
+Use a dedicated instance with access limited to your demo audience, HTTPS, and a persistent writable `.data/` directory. Set `RELAY_DEMO_MODE=1` to enable the profile picker and seed `.data/relay-demo.sqlite`. Set `RELAY_SECURE_COOKIES=1` on the HTTPS instance. Build and run the same committed code. The supplied launcher binds to loopback, so a hosted presentation can reach it through its HTTPS ingress. Use `RELAY_DEMO_MODE=0` to disable fixture loading and demo sign-in and use the separate `.data/relay.sqlite` database.
+
+The seed contains synthetic orders and feedback from 2025 and 2026 plus recent orders and auctions dated from the first bootstrap. Restarting preserves the original seed timestamps, orders and account changes. For a fresh presentation or to retire the demo, stop that instance and remove its demo database and matching sidecars. Leave its demo mode disabled or retire the instance entirely to prevent reseeding. See the [supported security boundary](../SECURITY.md).
 
 ### Reset a presentation database
 
@@ -40,7 +46,7 @@ Stop the app and back up the local data if needed. Delete only `.data/relay-demo
 | `/account`                        | Sign in or see the verified account's shared Buying and Selling overview. Registration uses `?mode=register`.          |
 | `/account/verify`                 | Complete simulated MFA and return to My account or an allowlisted task.                                                |
 | `/account/tokens`                 | Issue, copy once, review, or revoke scoped listing tokens.                                                             |
-| `/workspace`                      | Select a demo persona or see orders, bids, and offers for the active profile.                                          |
+| `/workspace`                      | Sign in as a demo profile, switch profiles, or see orders, bids, and offers.                                           |
 | `/workspace/buying`               | Open the detailed buyer area, including personal history and the test wallet.                                          |
 | `/workspace/buying/bids`          | Compare own bids with the market bid and access auction or order actions.                                              |
 | `/workspace/buying/purchases`     | Filter purchases, follow pending sandbox payments, and open eligible order and review actions.                         |

@@ -148,3 +148,11 @@
 - Origin: The workspace Orders list scattered totals and action buttons across rows with different content.
 - Decision: Give related records stable amount and action columns on wider lists, and use the list's available width to reflow actions below the record on phones and in narrow dashboard panels. Use the same status styling across order lists.
 - Evidence: Playwright geometry checks cover mixed states in the workspace and Purchase history. The [visual QA report](docs/design/Visual-QA-Report.md) records the cross-page follow-up.
+
+### DEC-0019 — Signed-in demo profiles and personal activity
+
+- Origin: Profile selection should sign into Relay, surface time-sensitive activity on the homepage, and support a realistic portable demo.
+- Decision: Reuse the shared profile and account UI with a separate expiring demo session store. Permit session issuance for the seeded profile IDs when demo mode is enabled.
+- Decision: Project the feed from orders and bids. Track order transitions for recency and evaluate auction outcomes against the current deadline. Display attention and recent activity without storing per-user read receipts.
+- Decision: Load stable source-controlled fixtures into a dedicated demo SQLite file. Use the existing seed transaction to preserve user changes and date relative examples on first insertion.
+- Evidence: [Feature 012](specs/012-demo-sessions-activity/spec.md) and the Playwright and Node acceptance tests.

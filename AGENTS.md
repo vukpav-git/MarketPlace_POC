@@ -8,5 +8,5 @@
 
 <!-- SPECKIT START -->
 
-Current feature plan: [011 Unified account](specs/011-unified-account/plan.md).
+Current feature plan: [012 Demo sign-in and notifications](specs/012-demo-sessions-activity/plan.md).
 <!-- SPECKIT END -->
