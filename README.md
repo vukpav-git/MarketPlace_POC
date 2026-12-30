@@ -2,6 +2,8 @@
 
 Relay is a seeded, loopback-only proof of concept for buying and selling digital services. One registered account can buy, bid, publish offers, and track sales. The app uses Next.js App Router, React, TypeScript, Tailwind, and local SQLite.
 
+The [enterprise brief audit](docs/enterprise-brief-status.md) compares the original requirements with the demo and identifies the open release gates.
+
 ## Run it locally
 
 Use **Node.js 26** and npm from the repository root.
@@ -37,6 +39,8 @@ Browser and agent traffic reaches one local application. SQLite holds the busine
 
 Verification opens a session for one profile. Its Buying and Selling views read that same identity.
 
+This sequence shows registered-account sign-in. See the [demo sign-in spec](specs/012-demo-sessions-activity/spec.md) for the later sample-profile session flow.
+
 ### Order lifecycle
 
 ![Relay order lifecycle showing active orders, seller delivery, buyer acceptance, and eligible cancellation](docs/diagrams/order-lifecycle.svg)
@@ -64,7 +68,7 @@ To use installed Chrome on Windows, set `$env:RELAY_PLAYWRIGHT_CHANNEL = 'chrome
 | [Architecture and database migration](docs/architecture.md)                                   | Runtime boundaries, data ownership, transaction rules, and the PostgreSQL or MariaDB path |
 | [Sandbox and agent API guide](docs/feature-002.md)                                            | Optional sandbox credentials, webhook setup, token permissions, and API details           |
 | [Security](SECURITY.md)                                                                       | Local trust model, controls, verification, and production boundaries                      |
-| [Specification index](specs/README.md)                                                        | Features 001–011, including the unassigned 009 number                                     |
+| [Specification index](specs/README.md)                                                        | Features 001–013, including the unassigned 009 number                                     |
 | [Prompt-by-prompt build history](docs/prompt-history.md)                                      | The requests, implementation choices, and local commits behind Relay                      |
 | [Decision log](DecisionLog.md) and [enterprise brief status](docs/enterprise-brief-status.md) | Tradeoffs and remaining enterprise capabilities                                           |
 | [Design system and visual QA](docs/design/Relay-Design-System.md)                             | UI patterns and links to the route migration and visual evidence                          |

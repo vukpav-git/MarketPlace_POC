@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Added live partial-word catalog search, multi-category filtering, immediate sorting and shareable filter URLs.
+
+- Added signed-in demo profiles, account-specific order and bid notifications, and expanded synthetic order and review history.
+
+- Aligned amounts and actions across order lists and improved their layout on narrow screens.
+
+- Audited the demo against each section of the original enterprise brief and its Definition of Done.
+
 - Added visible homepage sign-in and account status, shared registration, and one account overview for buying and selling.
 
 - Redesigned the Relay catalog, service details, seller plans and workspaces with shared navigation, semantic light and dark themes, and clearer transactional states.

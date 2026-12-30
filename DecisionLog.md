@@ -163,3 +163,9 @@
 - Decision: Use the same server query for the first render and live results. Match all search terms across catalog fields and include any selected category. Keep each category as a separate URL parameter.
 - Decision: Debounce text input by 180 ms and cancel outdated requests so the newest selection wins. Use browser history for shareable URLs and one Back step per explicit filter change. [Next.js navigation guide](https://nextjs.org/docs/app/getting-started/linking-and-navigating#native-history-api).
 - Evidence: [Feature 013](specs/013-live-catalog-search/spec.md), the SQLite catalog test, and the desktop and mobile Playwright catalog tests.
+
+### DEC-0021 — Separate demo capability from enterprise release acceptance
+
+- Origin: The user requested an item-by-item comparison with the original master prompt and a Markdown documentation review.
+- Decision: Use the unchanged master prompt as the enterprise baseline and the user's local, seeded brief as the demo scope. Record working behavior, simulations, missing features and verification gaps against each numbered section and Definition of Done gate.
+- Evidence: [Enterprise brief audit](docs/enterprise-brief-status.md), [current verification](docs/verification.md) and [prompt history](docs/prompt-history.md).

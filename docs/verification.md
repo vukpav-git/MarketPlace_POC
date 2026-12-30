@@ -2,7 +2,7 @@
 
 ## Current local verification
 
-The local suite includes 37 Node tests and 34 Playwright browser tests. Node checks the real SQLite adapter and runs provider contract fixtures without outbound calls. Browser tests exercise live catalog search and filters, public navigation, unified registration and MFA, demo session switching, notifications, listing and order workflows, layout alignment, token permissions, seller plans, auctions, reviews, and the buyer wallet.
+The 2026-12-30 enterprise brief audit reran the production build, 37 Node tests and 34 Playwright tests. All passed on Windows with Node 26.15.1, npm 11.21.3 and local Chromium through the Chrome channel. Node exercises the real SQLite adapter and provider contract fixtures without outbound payment calls. Browser tests cover catalog filters, sign-in and demo sessions, notifications, listings, orders, token permissions, plans, auctions, reviews and the buyer wallet.
 
 | Check                             | Scope                                                                                                                        |
 | --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
@@ -17,7 +17,7 @@ The local suite includes 37 Node tests and 34 Playwright browser tests. Node che
 
 The gate covers domain rules, SQLite, identity, sandbox adapters, validated return URLs, and bounded request-body parsing. It enforces at least 80% in aggregate for **lines**, **branches**, and **functions** across these six modules. Node includes unvisited files within that scope. Current measured coverage is **97.50% lines**, **90.24% branches**, and **95.71% functions**.
 
-The prior Feature 010 percentages applied to domain and SQLite only. This report counts a wider server-side scope. Coverage remains below the original brief's goal of independent coverage across all frontend, backend, and shared code. The current Node runner does not report statement coverage. Browser tests exercise route handlers and UI behavior directly, with a separate browser test count.
+The prior Feature 010 percentages counted domain and SQLite only. The original brief's full four-metric and per-workspace requirement remains unverified. This measurement omits statement coverage and does not include browser code coverage.
 
 ## Security verification
 
@@ -25,6 +25,6 @@ The prior Feature 010 percentages applied to domain and SQLite only. This report
 - Demo tests check session expiry and rotation, notification isolation, repeatable seeding, and the separation of demo sessions from registered-account credentials. A demo-disabled smoke check returned an empty catalog and refused the old profile cookie.
 - Provider fixtures check Stripe test configuration, expected states and trusted checkout destinations, PayPal Sandbox OAuth, signature verification, reservation consistency, and late confirmation behavior. The browser suite checks rejection of oversized webhook bodies and unsigned Stripe deliveries.
 - The request-body tests confirm that streamed byte limits hold with missing, understated, and oversized declared lengths and that decoding preserves a split UTF-8 character.
-- The npm advisory scan reported zero vulnerabilities and Secretlint completed successfully. This [security guide](../SECURITY.md) records the supported trust boundary and open production controls.
+- The audit reran both scans. npm reported zero vulnerabilities and Secretlint passed within its configured file scope. Git history and runtime-artifact verification remain open. The [security guide](../SECURITY.md) records the current trust boundary.
 
-Hosted CI and real Stripe or PayPal sandbox checkout and webhook delivery remain open. The [historical visual QA report](design/Visual-QA-Report.md) records the full Feature 010 screenshot and accessibility run. The current browser suite covers Feature 011's unified desktop and mobile navigation in addition to regressions.
+Hosted CI, credentialed Stripe and PayPal checkout/webhook checks, formal ASVS/WCAG assessment and performance or restore tests remain open. The historical [visual QA report](design/Visual-QA-Report.md) records Feature 010 captures and the later order-layout inspection. See the [enterprise brief audit](enterprise-brief-status.md) for the remaining release gates.

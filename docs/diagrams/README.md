@@ -8,7 +8,7 @@
 | [Account and sign-in](account-flow.svg) | [account-flow.json](account-flow.json)       | How does simulated MFA lead to a session for one shared profile?                                                           |
 | [Order lifecycle](order-lifecycle.svg)  | [order-lifecycle.json](order-lifecycle.json) | Who can deliver, accept, or cancel, and when does a completed order become reviewable?                                     |
 
-The account sequence shows successful registration or sign-in. Direct sign-in defaults to My account. An allowed task continuation can go to a service or workspace route. The lifecycle starts after a local order exists. Sandbox reservations and manual review are covered in the [architecture documentation](../architecture.md#commercial-invariants).
+The account sequence shows registered-account registration or sign-in. Direct sign-in defaults to My account. An allowed task continuation can go to a service or workspace route. The lifecycle starts after a local order exists. For behavior introduced after the pinned revision, see [demo sign-in and notifications](../../specs/012-demo-sessions-activity/spec.md) and [live catalog filtering](../../specs/013-live-catalog-search/spec.md). Sandbox reservations and manual review are covered in the [architecture documentation](../architecture.md#commercial-invariants).
 
 ## Regenerate on Windows
 

@@ -6,7 +6,7 @@ Open **Sign in** from the homepage, then choose **Create an account** if needed.
 
 ## Agent API
 
-The public catalog uses `GET /api/v1/services` with optional `q`, `category`, and `sort` query parameters. Supported sort values are `price` and `recent`. This endpoint exposes published listings without an agent token.
+The public catalog uses `GET /api/v1/services` with optional `q`, `category`, and `sort` parameters. Search words can match in any order. Repeat the category parameter to match any of the chosen categories, for example `?category=design&category=development`. Supported sort values are `price` and `recent`. This endpoint exposes published listings without an agent token.
 
 From **My account**, open **Agent tokens**. Choose only the permissions the agent needs and confirm the account password. Copy the token once. The interface records issuance, expiry, last use and revocation. To rotate, issue a replacement and revoke the original. The stored value is a one-way digest.
 
@@ -38,7 +38,7 @@ See the [OpenAPI contract](../specs/002-accounts-payments-agent/contracts/agent.
 
 ## Provider sandboxes
 
-Put test values in the ignored `.env.local` file or inject them into the local process before startup. Never put credential values in Git.
+Inject test values into the local server process before startup through an approved credential store or secure environment configuration. Keep credential values out of Git and configuration files, including ignored environment files.
 
 | Variable                      | Used for                                                         |
 | ----------------------------- | ---------------------------------------------------------------- |

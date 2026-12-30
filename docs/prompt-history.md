@@ -122,18 +122,34 @@ This history uses the user messages available in the project conversation, the t
 
 **Evidence.** [README](../README.md), [Spec Kit index](../specs/README.md), [verification](verification.md), [security](../SECURITY.md).
 
-## 16. Feature 012 — sign into demo profiles and show what needs attention
+## 16. Align order pages and check other layouts with Playwright
+
+**Request.** Fix the scattered Orders layout and inspect other pages for similar problems.
+
+**Implementation.** Workspace and related lists gained stable amount and action columns on wider layouts. On narrow screens, actions move beneath the order details. Playwright checked mixed order states and inspected related buyer and seller pages.
+
+**Evidence.** `b25c112` records the layout changes and regressions. [Visual QA follow-up](design/Visual-QA-Report.md#workspace-record-layout-follow-up).
+
+## 17. Feature 012 — sign into demo profiles and show what needs attention
 
 **Request.** Make switching sample profiles sign in as the selected user, give signed-in visitors a homepage bell for urgent and recent sales and bidding activity, and commit enough synthetic data for a long-running presentation.
 
 **Implementation.** The Workspace picker now creates a session for the selected demo profile. The homepage bell refreshes a private activity feed from owned orders and relevant bids. Stable fixtures add order and review history, with an isolated demo database that can be retired after the presentation.
 
-**Evidence.** [Feature 012](../specs/012-demo-sessions-activity/spec.md), [presentation setup](usage.md#configure-an-isolated-presentation-deployment).
+**Evidence.** `ccdeed0` delivered the behavior and `45c1e77` documented the presentation setup. [Feature 012](../specs/012-demo-sessions-activity/spec.md), [presentation setup](usage.md#configure-an-isolated-presentation-deployment).
 
-## 17. Feature 013 — live search and category filters
+## 18. Feature 013 — live search and category filters
 
 **Request.** Narrow the catalog while visitors type, apply sort selections immediately, and allow multiple categories.
 
 **Implementation.** The homepage updates through the catalog endpoint. Search combines partial terms and selected categories, while the URL carries filters for refresh and sharing. The browser tests exercise live typing, filtering on a phone, sorting, and browser navigation.
 
-**Evidence.** [Feature 013](../specs/013-live-catalog-search/spec.md).
+**Evidence.** `aa2b9c2` delivered live filtering and `75218a6` documented it and updated listing search regression coverage. [Feature 013](../specs/013-live-catalog-search/spec.md).
+
+## 19. Audit the demo against the master prompt
+
+**Request.** Compare the working demo with the original enterprise brief item by item and update the Markdown documentation, including this history.
+
+**Implementation.** The audit checked the archived brief against the downloaded attachment, traced requirements to current code and tests, counted the fresh seed, and recorded what is simulated, partial, unverified or open. It also reconciled current setup, architecture, release notes and scope references.
+
+**Evidence.** [Item-by-item enterprise audit](enterprise-brief-status.md), [local verification](verification.md) and [current architecture](architecture.md).

@@ -31,7 +31,7 @@ Local checkout does not require provider credentials. [Feature 002 setup](featur
 
 Use a dedicated instance with access limited to your demo audience, HTTPS, and a persistent writable `.data/` directory. Set `RELAY_DEMO_MODE=1` to enable the profile picker and seed `.data/relay-demo.sqlite`. Set `RELAY_SECURE_COOKIES=1` on the HTTPS instance. Build and run the same committed code. The supplied launcher binds to loopback, so a hosted presentation can reach it through its HTTPS ingress. Use `RELAY_DEMO_MODE=0` to disable fixture loading and demo sign-in and use the separate `.data/relay.sqlite` database.
 
-The seed contains synthetic orders and feedback from 2025 and 2026 plus recent orders and auctions dated from the first bootstrap. Restarting preserves the original seed timestamps, orders and account changes. For a fresh presentation or to retire the demo, stop that instance and remove its demo database and matching sidecars. Leave its demo mode disabled or retire the instance entirely to prevent reseeding. See the [supported security boundary](../SECURITY.md).
+The reference seed contains five sample profiles, 11 offers including two auctions, 39 orders and 11 labeled reviews. History spans 2025 and 2026. The newest examples and auction windows are dated from the first bootstrap. Restarting preserves the original seed timestamps, orders and account changes. For a fresh presentation or to retire the demo, stop that instance and remove its demo database and matching sidecars. Leave its demo mode disabled or retire the instance entirely to prevent reseeding. See the [supported security boundary](../SECURITY.md) and the [seed audit](enterprise-brief-status.md#roadmap-execution-and-sample-data-2931).
 
 ### Reset a presentation database
 
@@ -45,7 +45,7 @@ Stop the app and back up the local data if needed. Delete only `.data/relay-demo
 | `/services/[id]`                  | Review the offer and its seller, see availability and reviews, then start checkout, bid, or claim an eligible auction. |
 | `/providers/[id]`                 | See a public seller's introduction, skills, rating, jobs sold, active offers, and feedback.                            |
 | `/plans`                          | Compare the four plans, commission and seller share, and select a different tier.                                      |
-| `/account`                        | Sign in or see the verified account's shared Buying and Selling overview. Registration uses `?mode=register`.          |
+| `/account`                        | Sign in, register, or see the shared Buying and Selling overview and switch demo profiles.                             |
 | `/account/verify`                 | Complete simulated MFA and return to My account or an allowlisted task.                                                |
 | `/account/tokens`                 | Issue, copy once, review, or revoke scoped listing tokens.                                                             |
 | `/workspace`                      | Sign in as a demo profile, switch profiles, or see orders, bids, and offers.                                           |
