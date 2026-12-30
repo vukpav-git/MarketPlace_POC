@@ -156,3 +156,10 @@
 - Decision: Project the feed from orders and bids. Track order transitions for recency and evaluate auction outcomes against the current deadline. Display attention and recent activity without storing per-user read receipts.
 - Decision: Load stable source-controlled fixtures into a dedicated demo SQLite file. Use the existing seed transaction to preserve user changes and date relative examples on first insertion.
 - Evidence: [Feature 012](specs/012-demo-sessions-activity/spec.md) and the Playwright and Node acceptance tests.
+
+### DEC-0020 — Live catalog search
+
+- Origin: The user asked for results to narrow as they type, sort changes to apply immediately, and categories to support multiple selections.
+- Decision: Use the same server query for the first render and live results. Match all search terms across catalog fields and include any selected category. Keep each category as a separate URL parameter.
+- Decision: Debounce text input by 180 ms and cancel outdated requests so the newest selection wins. Use browser history for shareable URLs and one Back step per explicit filter change. [Next.js navigation guide](https://nextjs.org/docs/app/getting-started/linking-and-navigating#native-history-api).
+- Evidence: [Feature 013](specs/013-live-catalog-search/spec.md), the SQLite catalog test, and the desktop and mobile Playwright catalog tests.

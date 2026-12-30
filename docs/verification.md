@@ -2,7 +2,7 @@
 
 ## Current local verification
 
-The local suite includes 36 Node tests and 32 Playwright browser tests. Node checks the real SQLite adapter and runs provider contract fixtures without outbound calls. Browser tests exercise public navigation, unified registration and MFA, demo session switching, notification access and keyboard dismissal, listing and order workflows, layout alignment, token permissions, seller plans, auctions, reviews, and the buyer wallet.
+The local suite includes 37 Node tests and 34 Playwright browser tests. Node checks the real SQLite adapter and runs provider contract fixtures without outbound calls. Browser tests exercise live catalog search and filters, public navigation, unified registration and MFA, demo session switching, notifications, listing and order workflows, layout alignment, token permissions, seller plans, auctions, reviews, and the buyer wallet.
 
 | Check                             | Scope                                                                                                                        |
 | --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
@@ -15,7 +15,7 @@ The local suite includes 36 Node tests and 32 Playwright browser tests. Node che
 
 ## Coverage gate
 
-The gate covers domain rules, SQLite, identity, sandbox adapters, validated return URLs, and bounded request-body parsing. It enforces at least 80% in aggregate for **lines**, **branches**, and **functions** across these six modules. Node includes unvisited files within that scope. Current measured coverage is **97.48% lines**, **90.14% branches**, and **95.71% functions**.
+The gate covers domain rules, SQLite, identity, sandbox adapters, validated return URLs, and bounded request-body parsing. It enforces at least 80% in aggregate for **lines**, **branches**, and **functions** across these six modules. Node includes unvisited files within that scope. Current measured coverage is **97.50% lines**, **90.24% branches**, and **95.71% functions**.
 
 The prior Feature 010 percentages applied to domain and SQLite only. This report counts a wider server-side scope. Coverage remains below the original brief's goal of independent coverage across all frontend, backend, and shared code. The current Node runner does not report statement coverage. Browser tests exercise route handlers and UI behavior directly, with a separate browser test count.
 

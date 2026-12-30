@@ -8,6 +8,8 @@ The first request creates and seeds `.data/relay-demo.sqlite`. Subsequent reques
 
 The header's **Color theme** control supports System, Light, and Dark. Signed-out visitors can choose **Workspace** to sign in as a synthetic profile or **Sign in** to use an email account. Signed-in users see their name, **My account**, and a notification bell. The bell shows up to six items needing attention and six recent updates, with links to the relevant order or offer. Opening it refreshes the list. The dot indicates outstanding action.
 
+On the homepage, type a few words to narrow the catalog. Open **Categories** beside **Sort by** to select several categories. The catalog updates as selections change, and the page URL keeps the active filters when shared or refreshed.
+
 ## Demonstration paths
 
 1. **Buy and sell with one account.** Create an account from the homepage. Enter the displayed simulated MFA code. **My account** offers Buying and Selling on one page. Publish a fixed-price service from Selling and purchase another seller's offer from Buying.

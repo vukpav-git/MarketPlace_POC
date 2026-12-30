@@ -8,5 +8,5 @@
 
 <!-- SPECKIT START -->
 
-Current feature plan: [012 Demo sign-in and notifications](specs/012-demo-sessions-activity/plan.md).
+Current feature plan: [013 Live catalog search and filters](specs/013-live-catalog-search/plan.md).
 <!-- SPECKIT END -->

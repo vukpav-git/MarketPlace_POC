@@ -129,3 +129,11 @@ This history uses the user messages available in the project conversation, the t
 **Implementation.** The Workspace picker now creates a session for the selected demo profile. The homepage bell refreshes a private activity feed from owned orders and relevant bids. Stable fixtures add order and review history, with an isolated demo database that can be retired after the presentation.
 
 **Evidence.** [Feature 012](../specs/012-demo-sessions-activity/spec.md), [presentation setup](usage.md#configure-an-isolated-presentation-deployment).
+
+## 17. Feature 013 — live search and category filters
+
+**Request.** Narrow the catalog while visitors type, apply sort selections immediately, and allow multiple categories.
+
+**Implementation.** The homepage updates through the catalog endpoint. Search combines partial terms and selected categories, while the URL carries filters for refresh and sharing. The browser tests exercise live typing, filtering on a phone, sorting, and browser navigation.
+
+**Evidence.** [Feature 013](../specs/013-live-catalog-search/spec.md).

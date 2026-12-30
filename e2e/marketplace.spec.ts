@@ -76,6 +76,7 @@ test("desktop seller publishes and pauses a service", async ({
   const body: { services: Array<{ title: string }> } = await response.json();
   expect(body.services.map((item) => item.title)).toEqual([
     "Accessibility design review",
+    "Review a portfolio for accessibility",
   ]);
   await page
     .locator("article")
@@ -85,7 +86,10 @@ test("desktop seller publishes and pauses a service", async ({
   const paused = await request.get(
     "/api/v1/services?q=accessibility+design+review",
   );
-  expect(await paused.json()).toEqual({ services: [] });
+  const remaining: typeof body = await paused.json();
+  expect(remaining.services.map((item) => item.title)).toEqual([
+    "Review a portfolio for accessibility",
+  ]);
   await page
     .locator("article")
     .filter({ hasText: "Accessibility design review" })

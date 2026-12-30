@@ -15,7 +15,7 @@ Open [Relay](http://127.0.0.1:3000). For a production build, use `npm run build`
 
 - Choose **Workspace** and pick a demo profile to sign in. Ava Morgan has bidding and purchase activity, Nina Petrović has a public seller profile, Leo Park has sales history, and Sam Rivera has a session package.
 - Choose **Sign in** to register with simulated MFA. **My account** brings Buying and Selling together. The header displays the signed-in name and a notification bell for orders and bids.
-- Use **Seller plans**, the category shortcuts, or an auction detail page to show pricing and bidding. **Color theme** supports System, Light, and Dark.
+- Search services as you type, combine categories, and change the sort order directly. Use **Seller plans** or an auction detail page to show pricing and bidding. **Color theme** supports System, Light, and Dark.
 
 See [Run and present Relay](docs/usage.md) for the walkthrough, plan limits, all user-facing routes, and database reset steps.
 
