@@ -1,0 +1,123 @@
+1
+00:00:00,000 --> 00:00:11,073
+Welcome to Relay, a digital services marketplace built for buying and selling fixed-price services, milestone projects, session packages, and seven-day auctions.
+
+2
+00:00:11,073 --> 00:00:21,114
+On the home page, visitors can browse featured offerings across categories like design, development, AI workflows, video, marketing, and coaching.
+
+3
+00:00:21,114 --> 00:00:28,885
+Let's also check the color theme selector, which lets users switch cleanly between System, Light, and Dark modes.
+
+4
+00:00:30,381 --> 00:00:33,711
+Finding the right service is fast and interactive.
+
+5
+00:00:33,711 --> 00:00:40,837
+As you type into the search box, the catalog narrows immediately without submitting a form or losing focus.
+
+6
+00:00:40,837 --> 00:00:49,162
+You can also combine multiple categories, such as Design and Creative with Development, and adjust the sort order on the fly.
+
+7
+00:00:49,162 --> 00:00:55,956
+Every active filter is stored directly in the page URL, so results can be shared or refreshed cleanly.
+
+8
+00:00:57,442 --> 00:01:08,637
+Opening a service brings you to a clear detail page showing total pricing in US dollars, delivery time, availability, scope overview, and verified buyer reviews.
+
+9
+00:01:08,637 --> 00:01:12,114
+Clicking the seller opens their public storefront.
+
+10
+00:01:12,114 --> 00:01:24,282
+Here on Nina Petrovic's profile, buyers can review her introduction, skills, ratings, jobs sold, active offers, and written feedback from past clients before placing an order.
+
+11
+00:01:25,773 --> 00:01:31,673
+Relay includes built-in demo profiles so reviewers can explore real activity immediately.
+
+12
+00:01:31,673 --> 00:01:39,032
+From Workspace, let's sign in as Ava Morgan, a buyer with active orders, bids, and a saved test payment method.
+
+13
+00:01:39,032 --> 00:01:51,827
+The header updates to show the signed-in account along with a notification bell that surfaces items needing attention, including an auction win, an outbid alert, and a delivery ready to accept.
+
+14
+00:01:53,313 --> 00:01:55,991
+Next, let's book a fixed-price service.
+
+15
+00:01:55,991 --> 00:02:05,606
+On Build an AI workflow for your business, Ava sees her predefined test Visa card and can simulate checkout directly from the booking panel.
+
+16
+00:02:05,606 --> 00:02:10,001
+Confirming the order immediately creates an active order record.
+
+17
+00:02:10,001 --> 00:02:18,793
+Inside Purchase history, buyers can track active orders, inspect past deliveries, and manage every purchase from one clean list.
+
+18
+00:02:20,280 --> 00:02:23,284
+Relay also supports seven-day service auctions.
+
+19
+00:02:23,284 --> 00:02:31,209
+On this open accessibility review auction, bidding is active, showing the current highest bid and the minimum selling price.
+
+20
+00:02:31,209 --> 00:02:34,468
+Placing a higher bid updates the market right away.
+
+21
+00:02:34,468 --> 00:02:45,204
+Buyers can also visit ended auctions they have won, like this short product video planning auction, where Ava can claim her winning bid directly with simulated payment.
+
+22
+00:02:46,687 --> 00:02:50,040
+One account in Relay handles both buying and selling.
+
+23
+00:02:50,040 --> 00:02:58,139
+Switching to Leo Park opens the seller experience inside My account, bringing Buying and Selling summaries together on one page.
+
+24
+00:02:58,139 --> 00:03:08,642
+Opening Sales history shows completed, delivered, and cancelled orders, with platform commission fees and net seller earnings clearly calculated for each transaction.
+
+25
+00:03:10,116 --> 00:03:15,491
+Sellers can choose among four transparent plans: Free, Silver, Gold, and Platinum.
+
+26
+00:03:15,491 --> 00:03:24,668
+Upgrading increases monthly listing limits and active capacity while lowering platform commission from fifty percent down to twenty percent.
+
+27
+00:03:24,668 --> 00:03:27,683
+Billing displays the active term and receipts.
+
+28
+00:03:27,683 --> 00:03:38,695
+Relay also supports multi-session packagesâ€”switching to Sam Rivera highlights a guitar lesson package where pending session updates appear right inside Notifications.
+
+29
+00:03:40,191 --> 00:03:42,992
+That wraps up our tour of Relay.
+
+30
+00:03:42,992 --> 00:04:01,811
+js, React, TypeScript, Tailwind CSS, and local SQLite, it brings service discovery, live auctions, fixed-price checkout, seller storefronts, transparent commissions, and notifications together in one clean workflow.
+
+31
+00:04:01,811 --> 00:04:03,562
+Thanks for watching.
