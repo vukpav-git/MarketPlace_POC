@@ -8,7 +8,8 @@ import {
   Sun,
   UserRound,
 } from "lucide-react";
-import { accountProfile } from "../lib/server";
+import { accountProfile, marketplace } from "../lib/server";
+import { Notifications } from "./notifications";
 import { getTheme, selectTheme } from "./theme";
 import { PublicNavigation } from "./public-navigation";
 import "@fontsource-variable/manrope";
@@ -84,6 +85,12 @@ export default async function Layout({
                   ))}
                 </form>
               </details>
+              {profile && (
+                <Notifications
+                  key={profile.id}
+                  items={marketplace().activity(profile.id)}
+                />
+              )}
               {profile ? (
                 <Link
                   href="/account"

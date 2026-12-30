@@ -35,7 +35,13 @@ function AccountLinks({ links }: { links: { href: string; label: string }[] }) {
   );
 }
 
-export function AccountOverview({ profile }: { profile: Profile }) {
+export function AccountOverview({
+  profile,
+  demo,
+}: {
+  profile: Profile;
+  demo: boolean;
+}) {
   const db = marketplace();
   const purchases = db.purchaseHistory(profile.id).length;
   const openBids = db.auctionBids(profile.id).filter((bid) => bid.open).length;
@@ -60,14 +66,24 @@ export function AccountOverview({ profile }: { profile: Profile }) {
               <UserRound size={18} aria-hidden="true" /> {profile.name}
             </p>
           </div>
-          <form action={signOutAccount}>
-            <SubmitButton
-              className="button button-outline"
-              pendingLabel="Signing out…"
-            >
-              Sign out
-            </SubmitButton>
-          </form>
+          <div className="flex flex-wrap gap-2">
+            {demo && (
+              <Link
+                className="button button-outline"
+                href="/workspace#demo-profile"
+              >
+                Switch demo profile
+              </Link>
+            )}
+            <form action={signOutAccount}>
+              <SubmitButton
+                className="button button-outline"
+                pendingLabel="Signing out…"
+              >
+                Sign out
+              </SubmitButton>
+            </form>
+          </div>
         </header>
         <nav className="account-shortcuts" aria-label="Account activity">
           <Link className="button button-outline" href="#buying">
@@ -125,15 +141,17 @@ export function AccountOverview({ profile }: { profile: Profile }) {
             <AccountLinks links={sellingLinks} />
           </section>
         </div>
-        <section
-          className="panel account-tools"
-          aria-labelledby="account-tools"
-        >
-          <h2 id="account-tools">Account tools</h2>
-          <Link className="text-link" href="/account/tokens">
-            Agent tokens <ArrowRight size={16} aria-hidden="true" />
-          </Link>
-        </section>
+        {!demo && (
+          <section
+            className="panel account-tools"
+            aria-labelledby="account-tools"
+          >
+            <h2 id="account-tools">Account tools</h2>
+            <Link className="text-link" href="/account/tokens">
+              Agent tokens <ArrowRight size={16} aria-hidden="true" />
+            </Link>
+          </section>
+        )}
       </div>
     </WorkspaceShell>
   );

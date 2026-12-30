@@ -208,6 +208,85 @@ h3 {
   color: var(--purple-ink);
   background: var(--purple-soft);
 }
+.notifications {
+  position: relative;
+  flex: none;
+  z-index: 3;
+}
+.notification-toggle {
+  position: relative;
+  width: 44px;
+  padding: 0;
+  list-style: none;
+  cursor: pointer;
+}
+.notification-toggle::-webkit-details-marker {
+  display: none;
+}
+.notification-dot {
+  position: absolute;
+  inset-block-start: 8px;
+  inset-inline-end: 8px;
+  width: 9px;
+  height: 9px;
+  border: 1px solid var(--surface);
+  border-radius: 50%;
+  background: var(--purple);
+}
+.notification-panel {
+  position: absolute;
+  inset-block-start: calc(100% + 7px);
+  inset-inline-end: 0;
+  width: min(360px, calc(100vw - 30px));
+  max-height: min(580px, calc(100dvh - 135px));
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--surface);
+  border: 1px solid var(--field-line);
+  border-radius: 15px;
+  box-shadow: 0 12px 30px #100b2438;
+  padding: 14px;
+}
+.notification-panel h2 {
+  font-size: 1.125rem;
+}
+.notification-panel h3 {
+  font-size: 0.8rem;
+  margin-block: 12px 5px;
+  color: var(--purple-ink);
+}
+.notification-panel p {
+  margin-block: 7px 0;
+  color: var(--muted);
+}
+.notification-panel a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  padding: 8px;
+  border-radius: 8px;
+}
+.notification-panel a:hover,
+.notification-panel a:focus-visible {
+  background: var(--purple-soft);
+}
+.notification-panel a > svg {
+  flex: none;
+}
+.notification-copy {
+  display: grid;
+  gap: 2px;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+.notification-copy > span,
+.notification-copy time {
+  color: var(--muted);
+}
+.notification-copy time {
+  font-size: 0.75rem;
+}
 .nav {
   display: flex;
   gap: 33px;
@@ -811,6 +890,7 @@ h3 a:hover {
     width: calc(100% - 30px);
   }
   .header-inner {
+    position: relative;
     gap: 9px 12px;
     min-height: 0;
     padding-block: 9px 0;
@@ -825,6 +905,10 @@ h3 a:hover {
   .header-actions {
     flex: 1 1 0;
     justify-content: flex-end;
+    gap: 5px;
+  }
+  .notifications {
+    position: static;
   }
   .header-actions .theme {
     flex: none;

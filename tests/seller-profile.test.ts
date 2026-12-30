@@ -33,7 +33,7 @@ test("seeded seller profiles show active offers and order-backed metrics", () =>
     assert.equal(nina.ratingAverage, 4.5);
     assert.equal(nina.reviewCount, 2);
     assert.equal(nina.demoReviewCount, 2);
-    assert.equal(nina.jobsSold, 2);
+    assert.equal(nina.jobsSold, 8);
     assert.equal(nina.activeOffers.length, 3);
     assert.equal(nina.demo, true);
     assert.equal(db.sellerPublicProfile("ava"), undefined);
@@ -43,7 +43,7 @@ test("seeded seller profiles show active offers and order-backed metrics", () =>
         ?.activeOffers.some((offer) => offer.id === "auction-video"),
       false,
     );
-    assert.equal(db.sellerPublicProfile("sam")?.jobsSold, 3);
+    assert.equal(db.sellerPublicProfile("sam")?.jobsSold, 11);
     db.setListingState("nina", "design-system", "paused");
     assert.equal(db.sellerPublicProfile("nina")?.ratingAverage, 4.5);
     now += 6 * 24 * 60 * 60 * 1000;
@@ -53,7 +53,7 @@ test("seeded seller profiles show active offers and order-backed metrics", () =>
     );
     const maya = db.sellerPublicProfile("maya");
     assert.ok(maya);
-    assert.equal(maya.jobsSold, 3);
+    assert.equal(maya.jobsSold, 10);
     assert.equal(maya.ratingAverage, 4.5);
   } finally {
     db.close();
@@ -75,7 +75,7 @@ test("a registered seller becomes public on publication and counts sales and fee
       "Research, research\nPrototyping",
     );
     db.reserveSandbox(seller, "design-system", "pending-profile", "stripe");
-    assert.equal(db.sellerPublicProfile("nina")?.jobsSold, 2);
+    assert.equal(db.sellerPublicProfile("nina")?.jobsSold, 8);
     const draft = db.createDraft(seller, listing, "first-draft");
     assert.equal(db.sellerPublicProfile(seller), undefined);
     db.setListingState(seller, draft, "published");

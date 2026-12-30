@@ -13,15 +13,20 @@ import {
   accountId,
   challengeCookie,
   marketplace,
-  savePersona,
+  clearDemoAccount,
 } from "../../lib/server";
 
 const field = (form: FormData, key: string) => String(form.get(key) ?? "");
-const cookieOptions = { httpOnly: true, sameSite: "lax" as const, path: "/" };
+const cookieOptions = {
+  httpOnly: true,
+  sameSite: "lax" as const,
+  secure: process.env.RELAY_SECURE_COOKIES === "1",
+  path: "/",
+};
 export async function startAccount(form: FormData) {
   const mode = field(form, "mode");
   const register = mode === "register" || mode === "buyer";
-  const path = register ? "/account?mode=register" : "/account";
+  const path = register ? "/account?mode=register" : "/account?mode=signin";
   const returnTo = marketplaceReturn(field(form, "returnTo"));
   if (await accountId()) redirect(returnTo ?? "/account");
   const identity = marketplace().identity;
@@ -38,10 +43,7 @@ export async function startAccount(form: FormData) {
     if (!isMarketError(error)) throw error;
     redirect(
       withMarketplaceReturn(
-        path +
-          (register ? "&" : "?") +
-          "error=" +
-          encodeURIComponent(error.message),
+        path + "&" + "error=" + encodeURIComponent(error.message),
         returnTo,
       ),
     );
@@ -69,7 +71,7 @@ export async function checkAccount(form: FormData) {
       ),
     );
   }
-  await savePersona("");
+  await clearDemoAccount();
   jar.delete(challengeCookie);
   jar.set(accountCookie, session, {
     ...cookieOptions,
@@ -84,7 +86,7 @@ export async function signOutAccount() {
   if (token) marketplace().identity.signOut(token);
   jar.delete(accountCookie);
   jar.delete(challengeCookie);
-  await savePersona("");
+  await clearDemoAccount();
   redirect("/account");
 }
 

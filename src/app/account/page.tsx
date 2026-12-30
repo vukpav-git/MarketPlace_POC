@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { accountProfile } from "../../lib/server";
+import { accountId, accountProfile, demoEnabled } from "../../lib/server";
 import {
   marketplaceReturn,
   withMarketplaceReturn,
@@ -18,10 +18,10 @@ export default async function Account({
 }) {
   const { mode, error, returnTo } = await searchParams;
   const destination = marketplaceReturn(returnTo);
-  const profile = await accountProfile();
-  if (profile) {
+  const [profile, account] = await Promise.all([accountProfile(), accountId()]);
+  if (profile && (account || (!mode && !destination))) {
     if (destination) redirect(destination);
-    return <AccountOverview profile={profile} />;
+    return <AccountOverview profile={profile} demo={!account} />;
   }
   const register = mode === "register" || mode === "buyer";
   return (
@@ -91,6 +91,14 @@ export default async function Account({
           {register ? "Sign in instead" : "Create an account"}
         </Link>
       </form>
+      {demoEnabled() && (
+        <Link
+          className="text-link mt-4"
+          href={withMarketplaceReturn("/workspace", destination)}
+        >
+          Choose a demo profile
+        </Link>
+      )}
     </div>
   );
 }

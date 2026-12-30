@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
+import type { ActivityItem } from "./activity.ts";
 import {
   auctionDuration,
   demoProfiles,
@@ -31,8 +32,11 @@ import {
   seedAuctions,
   seedBuyerReview,
   seedEarlierBuyerBids,
+  seedHistoryReviews,
   seedListings,
+  seedOrderHistory,
   seedPlanReceipts,
+  seedRecentOrders,
   seedReviews,
   seedSales,
   seedSellerSkills,
@@ -71,6 +75,10 @@ CREATE INDEX IF NOT EXISTS seller_order_status ON orders (seller, status);
 CREATE TABLE IF NOT EXISTS order_placements (
   order_id TEXT PRIMARY KEY REFERENCES orders(id), placed INTEGER NOT NULL
 ) STRICT;
+CREATE TABLE IF NOT EXISTS order_activity (
+  order_id TEXT PRIMARY KEY REFERENCES orders(id), changed INTEGER NOT NULL
+) STRICT;
+CREATE INDEX IF NOT EXISTS buyer_order_status ON orders (buyer, status);
 CREATE TABLE IF NOT EXISTS buyer_payment_methods (
   id TEXT PRIMARY KEY, buyer TEXT NOT NULL REFERENCES profiles(id),
   kind TEXT NOT NULL CHECK(kind IN ('visa', 'mastercard', 'amex')), UNIQUE(buyer, kind)
@@ -200,7 +208,7 @@ export class Marketplace {
       "PRAGMA busy_timeout = 5000; PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;",
     );
     this.db.exec(schema);
-    this.identity = new Identity(this.db);
+    this.identity = new Identity(this.db, clock);
   }
 
   close() {
@@ -305,7 +313,25 @@ export class Marketplace {
       );
       this.recordOrderPlacement("demo-guitar", Date.parse("2025-03-01"));
       this.recordOrderPlacement("demo-seo", Date.parse("2025-02-20"));
-      for (const sample of seedSales) {
+      const asSample = (
+        [key, listing, buyer, status]:
+          (typeof seedOrderHistory)[number] | (typeof seedRecentOrders)[number],
+        date: string,
+      ) => ({ id: "demo-history-" + key, listing, buyer, status, date });
+      const now = this.clock();
+      const samples = [
+        ...seedSales,
+        ...seedOrderHistory
+          .filter((sample) => Date.parse(sample[4]) <= now)
+          .map((sample) => asSample(sample, sample[4])),
+        ...seedRecentOrders.map((sample) =>
+          asSample(
+            sample,
+            new Date(now - sample[4] * 86_400_000).toISOString(),
+          ),
+        ),
+      ];
+      for (const sample of samples) {
         const listing = seedListings.find(
           (entry) => entry.id === sample.listing,
         );
@@ -330,7 +356,9 @@ export class Marketplace {
           listing.price - fee,
           sample.status,
           listing.sessions,
-          sample.status === "cancelled" ? 0 : listing.sessions,
+          sample.status === "completed" || sample.status === "delivered"
+            ? listing.sessions
+            : 0,
           sample.id,
         );
         this.recordOrderPlacement(sample.id, Date.parse(sample.date));
@@ -338,7 +366,12 @@ export class Marketplace {
       const reviews = this.db.prepare(
         "INSERT INTO reviews VALUES (?, ?, ?, ?, ?, 1) ON CONFLICT(order_id) DO NOTHING",
       );
-      for (const review of seedReviews) {
+      for (const review of [
+        ...seedReviews,
+        ...seedHistoryReviews.filter(
+          (review) => Date.parse(review.created) <= now,
+        ),
+      ]) {
         const listing = seedListings.find((item) => item.id === review.listing);
         if (!listing)
           throw new Error("Missing review seed listing: " + review.listing);
@@ -666,7 +699,7 @@ export class Marketplace {
     return this.db
       .prepare(
         `SELECT ${orderDetailFields} FROM orders
-      WHERE ${role} = ? AND (? IS NULL OR status = ?) ORDER BY rowid DESC`,
+      WHERE ${role} = ? AND (? IS NULL OR status = ?) ORDER BY placedAt DESC, rowid DESC`,
       )
       .all(actor, status ?? null, status ?? null) as unknown as OrderDetails[];
   }
@@ -1117,6 +1150,99 @@ export class Marketplace {
     }[];
   }
 
+  activity(actor: string): ActivityItem[] {
+    const now = this.clock();
+    const since = now - 30 * 86_400_000;
+    const orders = this.db
+      .prepare(
+        `WITH activity AS (
+          SELECT o.id, o.title, coalesce(ch.changed, op.placed, 0) AS at,
+            CASE
+              WHEN o.status = 'active' AND o.seller = :actor AND o.attended < o.sessions THEN 'Record a session'
+              WHEN o.status = 'active' AND o.seller = :actor THEN 'Sale to deliver'
+              WHEN o.status = 'delivered' AND o.buyer = :actor THEN 'Accept delivery'
+            END AS action,
+            CASE o.status
+              WHEN 'completed' THEN 'Order completed'
+              WHEN 'cancelled' THEN 'Order cancelled'
+              WHEN 'delivered' THEN 'Delivery sent'
+              ELSE 'Purchase placed'
+            END AS updateLabel
+          FROM orders o
+          LEFT JOIN order_placements op ON op.order_id = o.id
+          LEFT JOIN order_activity ch ON ch.order_id = o.id
+          WHERE o.buyer = :actor OR o.seller = :actor
+        )
+        SELECT id, title, at, coalesce(action, updateLabel) AS label, action IS NOT NULL AS urgent
+        FROM activity WHERE action IS NOT NULL OR at >= :since
+        ORDER BY urgent DESC, at DESC, id LIMIT 12`,
+      )
+      .all({ actor, since }) as unknown as (Omit<
+      ActivityItem,
+      "href" | "urgent"
+    > & { urgent: number })[];
+    const auctions = this.db
+      .prepare(
+        `WITH activity AS (
+          SELECT l.id, l.title, a.ends, top.buyer AS leader, top.submitted,
+            a.claimed_order, op.placed, l.seller = :actor AS owns
+          FROM service_auctions a JOIN listings l ON l.id = a.listing
+          JOIN auction_bids top ON top.listing = a.listing AND top.amount =
+            (SELECT max(amount) FROM auction_bids WHERE listing = a.listing)
+          LEFT JOIN order_placements op ON op.order_id = a.claimed_order
+          WHERE l.state = 'published'
+            AND NOT EXISTS (SELECT 1 FROM listing_archives WHERE listing = l.id)
+            AND (l.seller = :actor OR EXISTS (
+              SELECT 1 FROM auction_bids WHERE listing = l.id AND buyer = :actor
+            ))
+        ), labels AS (
+          SELECT id, title, CASE
+              WHEN claimed_order IS NOT NULL AND (owns OR leader = :actor) THEN coalesce(placed, ends)
+              WHEN ends <= :now THEN ends ELSE submitted END AS at,
+            CASE
+              WHEN claimed_order IS NOT NULL AND (owns OR leader = :actor) THEN 'Auction order placed'
+              WHEN ends <= :now AND owns THEN 'Auction ended · awaiting claim'
+              WHEN ends <= :now AND leader = :actor THEN 'You won an auction'
+              WHEN ends <= :now THEN 'Auction ended'
+              WHEN owns THEN 'New bid on your offer'
+              WHEN leader <> :actor THEN 'You were outbid'
+              WHEN ends <= :closingSoon THEN 'Your leading bid closes soon'
+              ELSE 'Your bid is leading'
+            END AS label,
+            CASE WHEN claimed_order IS NULL AND NOT owns AND (
+              (ends <= :now AND leader = :actor) OR
+              (ends > :now AND (leader <> :actor OR ends <= :closingSoon))
+            ) THEN 1 ELSE 0 END AS urgent
+          FROM activity
+        )
+        SELECT id, title, at, label, urgent FROM labels
+        WHERE urgent OR at >= :since ORDER BY urgent DESC, at DESC, id LIMIT 12`,
+      )
+      .all({
+        actor,
+        now,
+        since,
+        closingSoon: now + 86_400_000,
+      }) as unknown as typeof orders;
+    const results = [
+      ...orders.map((item) => ({
+        ...item,
+        href: "/workspace/orders/" + item.id,
+        urgent: Boolean(item.urgent),
+      })),
+      ...auctions.map((item) => ({
+        ...item,
+        href: "/services/" + item.id,
+        urgent: Boolean(item.urgent),
+      })),
+    ];
+    results.sort((a, b) => b.at - a.at || a.id.localeCompare(b.id));
+    return [
+      ...results.filter((item) => item.urgent).slice(0, 6),
+      ...results.filter((item) => !item.urgent).slice(0, 6),
+    ];
+  }
+
   placeBid(buyer: string, id: string, amount: number) {
     if (!Number.isInteger(amount) || amount < 100 || amount > 10000000)
       throw new MarketError(
@@ -1393,7 +1519,8 @@ export class Marketplace {
     const rows = this.db
       .prepare(
         `SELECT ${orderFields}, EXISTS(SELECT 1 FROM sandbox_payments p WHERE p.id = orders.id AND p.state = 'paid') AS external
-           FROM orders WHERE buyer = ? OR seller = ? ORDER BY rowid DESC`,
+           FROM orders WHERE buyer = ? OR seller = ?
+           ORDER BY (SELECT placed FROM order_placements WHERE order_id = orders.id) DESC, rowid DESC`,
       )
       .all(actor, actor) as unknown as (Order & { external: number })[];
     return rows.map(({ external, ...row }) =>
@@ -1416,6 +1543,12 @@ export class Marketplace {
       this.db
         .prepare("UPDATE orders SET status = ?, attended = ? WHERE id = ?")
         .run(status, attended, id);
+      this.db
+        .prepare(
+          `INSERT INTO order_activity VALUES (?, ?)
+          ON CONFLICT(order_id) DO UPDATE SET changed = excluded.changed`,
+        )
+        .run(id, this.clock());
     });
   }
 }

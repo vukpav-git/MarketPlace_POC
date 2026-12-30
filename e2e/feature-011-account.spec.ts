@@ -58,6 +58,12 @@ test("one account opened from home can buy and sell and stays visible across the
   await expect(page.getByRole("status")).toContainText("Your order is active.");
   await page.goto("/");
   await expect(header.getByText("Signed in as Alex Unified")).toBeVisible();
+  await header.getByTitle("Notifications", { exact: true }).click();
+  await expect(
+    header
+      .getByRole("region", { name: "Notifications" })
+      .getByText("Purchase placed"),
+  ).toBeVisible();
   await expect(
     header.getByRole("link", { name: "Sign in", exact: true }),
   ).toHaveCount(0);

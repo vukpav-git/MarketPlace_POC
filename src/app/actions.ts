@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { isMarketError, MarketError, type ListingInput } from "../lib/domain";
-import { marketplace, persona, savePersona } from "../lib/server";
+import { marketplace, persona, switchDemoAccount } from "../lib/server";
 import { marketplaceReturn, serviceReturn } from "../lib/service-return";
 
 const field = (form: FormData, key: string) => String(form.get(key) ?? "");
@@ -32,7 +32,12 @@ async function mutation(
 }
 
 export async function choosePersona(form: FormData) {
-  await savePersona(field(form, "persona"));
+  try {
+    await switchDemoAccount(field(form, "persona"));
+  } catch (error) {
+    if (!isMarketError(error)) throw error;
+    redirect(workspace + "?error=" + encodeURIComponent(error.message));
+  }
   redirect(marketplaceReturn(field(form, "returnTo")) ?? workspace);
 }
 

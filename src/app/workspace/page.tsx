@@ -8,7 +8,7 @@ import {
   type Order,
   type Profile,
 } from "../../lib/domain";
-import { accountId, marketplace, persona } from "../../lib/server";
+import { accountId, demoEnabled, marketplace, persona } from "../../lib/server";
 import { changeOrder, choosePersona } from "../actions";
 import { signOutAccount } from "../account/actions";
 import { providerNames, reservationExpired } from "../../lib/sandbox";
@@ -48,6 +48,7 @@ export default async function Workspace({
   const { returnTo, error, notice } = await searchParams;
   const actor = await persona();
   const account = await accountId();
+  const demo = demoEnabled();
   const payments = account ? marketplace().pendingPayments(account) : [];
   const orders = actor ? marketplace().orders(actor.id) : [];
   const bids = actor ? marketplace().auctionBids(actor.id) : [];
@@ -58,14 +59,24 @@ export default async function Workspace({
   const message = Object.entries(messages).find(([key]) => key === notice)?.[1];
   return (
     <div className="frame interior workspace">
-      <p className="eyebrow">{account ? "Your account" : "Local demo"}</p>
+      <p className="eyebrow">
+        {!account && demo ? "Demo workspace" : "Your account"}
+      </p>
       <div className="section-head workspace-head">
         <div>
-          <h1>{actor ? actor.name + "’s workspace" : "Demo workspace"}</h1>
+          <h1>
+            {actor
+              ? actor.name + "’s workspace"
+              : demo
+                ? "Demo workspace"
+                : "Workspace"}
+          </h1>
           <p className="lead">
             {actor
               ? "Manage your services and follow orders in one place."
-              : "Choose a sample profile to buy, sell or track services."}
+              : demo
+                ? "Sign in with a demo profile to buy, sell or track services."
+                : "Sign in to manage your services and orders."}
           </p>
         </div>
         {actor && (
@@ -88,8 +99,12 @@ export default async function Workspace({
             </SubmitButton>
           </form>
         </div>
-      ) : (
-        <form className="panel persona-picker" action={choosePersona}>
+      ) : demo ? (
+        <form
+          className="panel persona-picker"
+          id="demo-profile"
+          action={choosePersona}
+        >
           <Settings2 size={20} />
           <label htmlFor="persona">Demo profile</label>
           <select id="persona" name="persona" defaultValue={actor?.id ?? "ava"}>
@@ -102,16 +117,16 @@ export default async function Workspace({
           <input type="hidden" name="returnTo" value={returnTo ?? ""} />
           <SubmitButton
             className="button button-outline"
-            pendingLabel="Loading workspace…"
+            pendingLabel="Signing in…"
           >
             {actor || returnTo ? "Switch profile" : "Enter workspace"}{" "}
             <ArrowRight size={16} />
           </SubmitButton>
           <Link
             className="text-link"
-            href={withMarketplaceReturn("/account", returnTo)}
+            href={withMarketplaceReturn("/account?mode=signin", returnTo)}
           >
-            Sign in
+            Sign in with email
           </Link>
           <Link
             className="text-link"
@@ -120,6 +135,13 @@ export default async function Workspace({
             Create an account
           </Link>
         </form>
+      ) : (
+        <Link
+          className="button button-primary"
+          href={withMarketplaceReturn("/account", returnTo)}
+        >
+          Sign in
+        </Link>
       )}
       {error && (
         <p role="alert" className="alert error">

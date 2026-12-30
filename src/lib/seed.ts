@@ -50,6 +50,47 @@ export const seedSales = [
   date: string;
 }[];
 
+export const seedOrderHistory = [
+  ["launch-spring", "launch-film", "nina", "completed", "2025-04-08"],
+  ["illustration-kit", "illustration", "maya", "completed", "2025-05-19"],
+  ["automation-intake", "workflow", "leo", "completed", "2025-06-12"],
+  ["website-refresh", "product-site", "nina", "completed", "2025-07-16"],
+  ["search-review", "seo", "maya", "completed", "2025-08-07"],
+  ["dashboard-kit", "design-system", "leo", "completed", "2025-09-15"],
+  ["team-coaching", "gaming", "ava", "completed", "2025-10-22"],
+  ["campaign-edit", "launch-film", "maya", "cancelled", "2025-11-12"],
+  ["conversation-coaching", "language", "sam", "completed", "2025-12-09"],
+  ["landing-page", "product-site", "maya", "completed", "2026-01-14"],
+  ["reporting-automation", "workflow", "nina", "completed", "2026-02-03"],
+  ["brand-illustration", "illustration", "ava", "completed", "2026-03-11"],
+  ["shop-audit", "seo", "leo", "completed", "2026-04-21"],
+  ["hand-off-kit", "design-system", "maya", "completed", "2026-05-18"],
+  ["training-review", "gaming", "nina", "cancelled", "2026-06-04"],
+  ["release-edit", "launch-film", "ava", "completed", "2026-07-10"],
+  ["seasonal-website", "product-site", "sam", "completed", "2026-08-13"],
+  ["onboarding-flow", "workflow", "sam", "completed", "2026-09-02"],
+  ["editorial-pack", "illustration", "leo", "completed", "2026-10-14"],
+] satisfies [
+  key: string,
+  listing: string,
+  buyer: string,
+  status: OrderStatus,
+  date: string,
+][];
+
+// Relative dates keep the presentation's newest orders recent on first bootstrap.
+export const seedRecentOrders = [
+  ["winter-launch", "launch-film", "nina", "completed", 9],
+  ["search-handoff", "seo", "maya", "delivered", 4],
+  ["editorial-refresh", "illustration", "ava", "active", 1],
+] satisfies [
+  key: string,
+  listing: string,
+  buyer: string,
+  status: OrderStatus,
+  daysAgo: number,
+][];
+
 export const seedBuyerReview = {
   id: "sample-ava-website",
   order: "demo-sale-leo-completed",
@@ -275,6 +316,45 @@ export const seedReviews = [
     created: "2025-03-12",
     description:
       "The replay notes made it clear what to practice next. A longer final recap would have helped.",
+  },
+];
+
+export const seedHistoryReviews = [
+  {
+    key: "workflow-sam",
+    listing: "workflow",
+    buyer: "sam",
+    rating: 5,
+    created: "2026-01-28",
+    description:
+      "The approval process now fits how our team works, and the setup notes made it easy to take over.",
+  },
+  {
+    key: "language-leo",
+    listing: "language",
+    buyer: "leo",
+    rating: 4,
+    created: "2026-04-16",
+    description:
+      "The role plays helped me prepare for a supplier call. A vocabulary sheet between sessions would be useful.",
+  },
+  {
+    key: "film-maya",
+    listing: "launch-film",
+    buyer: "maya",
+    rating: 5,
+    created: "2026-09-08",
+    description:
+      "The editor delivered cuts for the launch page and social clips from the same footage, with captions ready to use.",
+  },
+  {
+    key: "seo-nina",
+    listing: "seo",
+    buyer: "nina",
+    rating: 5,
+    created: "2026-10-22",
+    description:
+      "The report separated quick fixes from work for the next release, with examples our developer could reproduce.",
   },
 ];
 

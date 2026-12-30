@@ -93,8 +93,8 @@ test("a registered buyer can review a fulfilled order with a 5 rating", async ()
     db.submitReview(buyer, order, 5, "Clear handover");
     const listing = db.listing("workflow");
     assert.equal(listing?.ratingAverage, 5);
-    assert.equal(listing?.reviewCount, 1);
-    assert.equal(listing?.demoReviewCount, 0);
+    assert.equal(listing?.reviewCount, 2);
+    assert.equal(listing?.demoReviewCount, 1);
     assert.equal(db.reviews("workflow")[0]?.demo, false);
   } finally {
     db.close();
@@ -109,9 +109,9 @@ test("the demo seeds clearly identified reviews without consuming capacity", () 
     const catalog = db.catalog({});
     assert.equal(
       catalog.reduce((count, item) => count + item.reviewCount, 0),
-      7,
+      11,
     );
-    assert.equal(catalog.filter((item) => item.reviewCount > 0).length, 5);
+    assert.equal(catalog.filter((item) => item.reviewCount > 0).length, 7);
     assert.equal(
       catalog.find((item) => item.id === "design-system")?.ratingAverage,
       4.5,

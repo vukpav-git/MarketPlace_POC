@@ -65,7 +65,7 @@ export default async function Verify({
           <p>This challenge has expired.</p>
           <Link
             className="text-link"
-            href={withMarketplaceReturn("/account", returnTo)}
+            href={withMarketplaceReturn("/account?mode=signin", returnTo)}
           >
             Sign in again
           </Link>

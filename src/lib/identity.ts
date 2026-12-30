@@ -8,7 +8,7 @@ import {
 } from "node:crypto";
 import type { DatabaseSync } from "node:sqlite";
 import { promisify } from "node:util";
-import { MarketError } from "./domain.ts";
+import { demoProfiles, MarketError } from "./domain.ts";
 
 const derive = promisify(scrypt);
 const digest = (value: string) =>
@@ -56,6 +56,9 @@ export class Identity {
       ) STRICT;
       CREATE TABLE IF NOT EXISTS account_sessions (
         hash TEXT PRIMARY KEY, account TEXT NOT NULL REFERENCES accounts(id), expires INTEGER NOT NULL
+      ) STRICT;
+      CREATE TABLE IF NOT EXISTS demo_sessions (
+        hash TEXT PRIMARY KEY, profile TEXT NOT NULL REFERENCES profiles(id), expires INTEGER NOT NULL
       ) STRICT;
       CREATE TABLE IF NOT EXISTS agent_tokens (
         id TEXT PRIMARY KEY, account TEXT NOT NULL REFERENCES accounts(id), hash TEXT NOT NULL UNIQUE,
@@ -219,6 +222,36 @@ export class Identity {
   signOut(key: string) {
     this.db
       .prepare("DELETE FROM account_sessions WHERE hash = ?")
+      .run(digest(key));
+  }
+
+  startDemoSession(profile: string, previous?: string) {
+    if (!demoProfiles.some(({ id }) => id === profile))
+      throw new MarketError("Choose a demo profile.");
+    const key = secret();
+    const now = this.clock();
+    return transact(this.db, () => {
+      if (previous) this.endDemoSession(previous);
+      this.db.prepare("DELETE FROM demo_sessions WHERE expires <= ?").run(now);
+      this.db
+        .prepare("INSERT INTO demo_sessions VALUES (?, ?, ?)")
+        .run(digest(key), profile, now + sessionAge);
+      return key;
+    });
+  }
+
+  demoSession(key: string): string | undefined {
+    if (!/^[\w-]{43}$/.test(key)) return undefined;
+    return this.db
+      .prepare(
+        "SELECT profile FROM demo_sessions WHERE hash = ? AND expires > ?",
+      )
+      .get(digest(key), this.clock())?.profile as string | undefined;
+  }
+
+  endDemoSession(key: string) {
+    this.db
+      .prepare("DELETE FROM demo_sessions WHERE hash = ?")
       .run(digest(key));
   }
 

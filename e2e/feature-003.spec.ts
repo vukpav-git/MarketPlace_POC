@@ -42,8 +42,9 @@ test("a demo buyer can post one public review on their completed purchase", asyn
     0,
   );
   await order.getByRole("link", { name: "View review" }).click();
-  await expect(
-    page.getByText("Useful priorities and clear recommendations."),
-  ).toBeVisible();
-  await expect(page.getByText("5 out of 5", { exact: true })).toBeVisible();
+  const review = page
+    .getByRole("region", { name: "Buyer reviews" })
+    .getByRole("listitem")
+    .filter({ hasText: "Useful priorities and clear recommendations." });
+  await expect(review.getByText("5 out of 5", { exact: true })).toBeVisible();
 });

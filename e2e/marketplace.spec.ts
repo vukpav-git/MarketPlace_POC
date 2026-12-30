@@ -38,19 +38,16 @@ test("desktop buyer checks out, seller delivers and buyer accepts", async ({
         name: "Build an AI workflow for your business",
       }),
     })
-    .filter({ has: page.getByText("Sale", { exact: true }) });
+    .filter({ has: page.getByRole("button", { name: "Mark delivered" }) });
   const financials = order.locator(".order-total");
   await expect(financials).toContainText("$496 seller share");
   await expect(financials).toContainText("$124 fee");
+  const id = await order.getAttribute("id");
   await order.getByRole("button", { name: "Mark delivered" }).click();
   await profile(page, "ava");
-  await page.getByRole("button", { name: "Accept delivery" }).click();
-  await expect(
-    page
-      .locator("article")
-      .filter({ hasText: "Build an AI workflow for your business" })
-      .getByText("completed", { exact: true }),
-  ).toBeVisible();
+  const purchase = page.locator("#" + id);
+  await purchase.getByRole("button", { name: "Accept delivery" }).click();
+  await expect(purchase.getByText("completed", { exact: true })).toBeVisible();
 });
 
 test("desktop seller publishes and pauses a service", async ({
