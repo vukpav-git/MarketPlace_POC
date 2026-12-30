@@ -1,8 +1,8 @@
-# Feature 010 route migration
+# Feature 009 route migration
 
 All 22 routes and the custom 404 use the updated page patterns and were exercised in desktop and mobile Chromium. Dynamic pages use synthetic records. The [visual QA report](Visual-QA-Report.md) links each capture set and describes the additional states and checks.
 
-This matrix preserves the Feature 010 capture scope. The [current page guide](../usage.md#page-guide) also covers Feature 011's homepage session state and the signed-in unified account view.
+This matrix preserves the Feature 009 capture scope. The [current page guide](../usage.md#page-guide) also covers Feature 010's homepage session state and the signed-in unified account view.
 
 | Route                             | Treatment and representative states                                                                             |
 | --------------------------------- | --------------------------------------------------------------------------------------------------------------- |

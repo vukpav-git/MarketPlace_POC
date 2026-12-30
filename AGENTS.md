@@ -4,9 +4,9 @@
 - Write failing business acceptance tests before implementing new rules. Run `npm run check`, `npm run build` and browser tests before reporting completion.
 - Preserve integer-cent accounting, immutable order economics, transactional capacity and server-side ownership checks.
 - Keep the demo bound to loopback. Use synthetic data, local simulation and explicitly configured provider sandboxes only.
-- Record material decisions and verification in DecisionLog.md and specs. Keep Git commits local.
+- Record material decisions and verification in DecisionLog.md and specs. Push only when requested.
 
 <!-- SPECKIT START -->
 
-Current feature plan: [013 Live catalog search and filters](specs/013-live-catalog-search/plan.md).
+Current feature plan: [012 Live catalog search and filters](specs/012-live-catalog-search/plan.md).
 <!-- SPECKIT END -->

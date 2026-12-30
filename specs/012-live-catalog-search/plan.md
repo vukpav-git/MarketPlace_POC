@@ -1,4 +1,4 @@
-# Feature 013 implementation plan
+# Feature 012 implementation plan
 
 1. Render the initial catalog from the URL using the existing SQLite read model. Extend it to require each search term and accept a single category or several repeated category parameters.
 2. Use the catalog endpoint for live updates. Debounce typing by 180 ms, cancel superseded requests, and fetch immediately for category and sort changes.

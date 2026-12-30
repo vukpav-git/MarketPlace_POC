@@ -121,11 +121,11 @@
 ### DEC-0015 — Relay marketplace design system
 
 - Status: Accepted
-- Origin: The Feature 010 design and implementation pack requested a consistent redesign across the marketplace and workspace.
+- Origin: The supplied design pack, titled Feature 010, requested a consistent redesign across the marketplace and workspace. The specification now uses 009.
 - Decision: Reuse existing artwork, local fonts, icon package, and server-selected theme. Adopt semantic graphite and neutral surfaces, violet actions and sparing lime highlights. Compact the hero and category links to prioritize real offers.
 - Decision: Use an App Router workspace layout and native keyboard disclosure on smaller screens. Share pending buttons and seller offer rows. Compute plan highlights from actual commission and keep the existing price, quota, and ownership logic authoritative.
 - Decision: Archive the source prompts in `documents/`. Keep generated QA screenshots in ignored local artifacts and mask one-time MFA codes before screenshot capture.
-- Evidence: [Feature 010](specs/010-relay-design-system/spec.md), [visual QA](docs/design/Visual-QA-Report.md), and the existing checkout, order, and account test suites.
+- Evidence: [Feature 009](specs/009-relay-design-system/spec.md), [visual QA](docs/design/Visual-QA-Report.md), and the existing checkout, order, and account test suites.
 
 ### DEC-0016 — One Relay account for buying and selling
 
@@ -133,13 +133,13 @@
 - Origin: User requested visible sign-in status and one account entry for both marketplace activities.
 - Decision: Use the verified session in the public header. Show both activity sections on `/account` and continue to route detailed tools through their existing links.
 - Decision: Use the same registration form and profile for either activity. Default successful sign-in and registration to the account page and honor explicitly allowlisted task destinations.
-- Evidence: [Feature 011](specs/011-unified-account/spec.md), including a browser journey that buys, publishes, signs out, and signs back in under one profile.
+- Evidence: [Feature 010](specs/010-unified-account/spec.md), including a browser journey that buys, publishes, signs out, and signs back in under one profile.
 
 ### DEC-0017 — Documentation baseline and request boundaries
 
 - Status: Accepted
 - Origin: User requested a complete documentation refresh, specification reconciliation, prompt history, testing and security review, and Archify diagrams.
-- Decision: Document the current workspace and account behavior alongside the original feature decisions. Record the unused 009 identifier and distinguish hosted/provider verification from tests using local fixtures.
+- Decision: Document the current workspace and account behavior alongside the original feature decisions. The refresh recorded the gap in the numbering at the time and distinguished hosted/provider verification from tests using local fixtures.
 - Decision: Share a streaming byte limit between agent listing JSON and payment webhook bodies. Expand the existing aggregate coverage gate to identity, sandbox adapters, validated return paths, and request-body parsing.
 - Evidence: [Verification](docs/verification.md), [security](SECURITY.md), [prompt history](docs/prompt-history.md), and [diagram sources](docs/diagrams/README.md).
 
@@ -155,17 +155,23 @@
 - Decision: Reuse the shared profile and account UI with a separate expiring demo session store. Permit session issuance for the seeded profile IDs when demo mode is enabled.
 - Decision: Project the feed from orders and bids. Track order transitions for recency and evaluate auction outcomes against the current deadline. Display attention and recent activity without storing per-user read receipts.
 - Decision: Load stable source-controlled fixtures into a dedicated demo SQLite file. Use the existing seed transaction to preserve user changes and date relative examples on first insertion.
-- Evidence: [Feature 012](specs/012-demo-sessions-activity/spec.md) and the Playwright and Node acceptance tests.
+- Evidence: [Feature 011](specs/011-demo-sessions-activity/spec.md) and the Playwright and Node acceptance tests.
 
 ### DEC-0020 — Live catalog search
 
 - Origin: The user asked for results to narrow as they type, sort changes to apply immediately, and categories to support multiple selections.
 - Decision: Use the same server query for the first render and live results. Match all search terms across catalog fields and include any selected category. Keep each category as a separate URL parameter.
 - Decision: Debounce text input by 180 ms and cancel outdated requests so the newest selection wins. Use browser history for shareable URLs and one Back step per explicit filter change. [Next.js navigation guide](https://nextjs.org/docs/app/getting-started/linking-and-navigating#native-history-api).
-- Evidence: [Feature 013](specs/013-live-catalog-search/spec.md), the SQLite catalog test, and the desktop and mobile Playwright catalog tests.
+- Evidence: [Feature 012](specs/012-live-catalog-search/spec.md), the SQLite catalog test, and the desktop and mobile Playwright catalog tests.
 
 ### DEC-0021 — Separate demo capability from enterprise release acceptance
 
 - Origin: The user requested an item-by-item comparison with the original master prompt and a Markdown documentation review.
 - Decision: Use the unchanged master prompt as the enterprise baseline and the user's local, seeded brief as the demo scope. Record working behavior, simulations, missing features and verification gaps against each numbered section and Definition of Done gate.
 - Evidence: [Enterprise brief audit](docs/enterprise-brief-status.md), [current verification](docs/verification.md) and [prompt history](docs/prompt-history.md).
+
+### DEC-0022 — Consolidate Spec Kit numbering
+
+- Origin: The user asked to fill the gap at 009 and publish the updated documentation.
+- Decision: Shift the four existing specifications 010–013 to 009–012 in order. Align linked docs, browser test filenames and the active feature pointer. Preserve the original asset labels and committed delivery history.
+- Evidence: [Current index and original-number mapping](specs/README.md#historical-numbering).

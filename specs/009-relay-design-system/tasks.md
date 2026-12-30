@@ -1,6 +1,6 @@
 # Tasks
 
-- [x] Archive the supplied briefs and verify the available Feature 010 identifier.
+- [x] Archive the supplied briefs and verify the original feature identifier, 010, later renumbered to 009.
 - [x] Inventory routes, inspect concept art, capture the four visual anchors and add failing acceptance tests.
 - [x] Implement shared tokens, navigation, controls and state styles.
 - [x] Migrate four visual anchors and remaining page archetypes.

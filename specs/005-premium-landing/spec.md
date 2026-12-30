@@ -21,7 +21,7 @@
 ## Success Criteria
 
 - A visitor can search, open a category and reach its listings on desktop and mobile.
-- All six category images load. Desktop shows the editorial hero and starts showing real offers in the first 1440 × 900 viewport after Feature 010. Mobile keeps search and category access near the top with no horizontal overflow at 390 px.
+- All six category images load. Desktop shows the editorial hero and starts showing real offers in the first 1440 × 900 viewport after Feature 009. Mobile keeps search and category access near the top with no horizontal overflow at 390 px.
 - Newly published services remain discoverable, and existing marketplace and auction browser journeys still pass.
 
 ## Assumptions

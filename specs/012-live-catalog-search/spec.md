@@ -1,4 +1,4 @@
-# Feature 013: Live catalog search and filters
+# Feature 012: Live catalog search and filters
 
 - Typing in Search services updates matching services while preserving input focus. Search terms can match parts of the service title, description, seller name, or category label in any order.
 - Selecting a sort order refreshes the list immediately. Visitors can select several categories and see services from any of them. Search terms narrow that combined selection.

@@ -3,7 +3,7 @@
 **Feature**: `007-seller-commerce`  
 **Status**: Accepted
 
-Registered accounts reach selling tools from [My account](../011-unified-account/spec.md). The seller dashboard still supports seeded-presentation flows and direct links. Feature 010 added owned-offer controls and plan context there.
+Registered accounts reach selling tools from [My account](../010-unified-account/spec.md). The seller dashboard still supports seeded-presentation flows and direct links. Feature 009 added owned-offer controls and plan context there.
 
 ## User Scenarios & Testing
 

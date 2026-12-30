@@ -30,7 +30,7 @@ This history uses the user messages available in the project conversation, the t
 
 **Request.** Let buyers register, review a service with a written description and score from 1 to 5, and demonstrate the flow with seeded data.
 
-**Implementation.** Service pages gained a registration entry with a validated continuation to the originating service after simulated MFA. Reviews are linked to completed orders and are accepted once from the order's buyer. The service page displays the written review, score, and aggregate rating. Synthetic reviews are labeled. Feature 011 later gave all registration paths the same account form while retaining the service continuation.
+**Implementation.** Service pages gained a registration entry with a validated continuation to the originating service after simulated MFA. Reviews are linked to completed orders and are accepted once from the order's buyer. The service page displays the written review, score, and aggregate rating. Synthetic reviews are labeled. Feature 010 later gave all registration paths the same account form while retaining the service continuation.
 
 **Evidence.** `19e4d78` specified the feature and `9a1daa0` implemented it. [Feature 003](../specs/003-buyer-reviews/spec.md).
 
@@ -46,7 +46,7 @@ This history uses the user messages available in the project conversation, the t
 
 **Request.** Make the landing page feel like a high-quality commercial site, using the polish of major brands as a reference.
 
-**Implementation.** Relay kept its own identity. Original campaign and category imagery, reusable service cards, featured sellers, and auction discovery gave the catalog an editorial layout. Assets were optimized as local WebP files and served with Next Image. A related production-build change kept the runtime SQLite directory out of deployment traces. Feature 010 later compacted the hero and category links to expose offers in the first desktop viewport.
+**Implementation.** Relay kept its own identity. Original campaign and category imagery, reusable service cards, featured sellers, and auction discovery gave the catalog an editorial layout. Assets were optimized as local WebP files and served with Next Image. A related production-build change kept the runtime SQLite directory out of deployment traces. Feature 009 later compacted the hero and category links to expose offers in the first desktop viewport.
 
 **Evidence.** `9c911d3` specified the landing page, `410abf4` corrected output tracing, and `e3519b8` delivered the imagery and layout. [Feature 005](../specs/005-premium-landing/spec.md), [artwork](artwork.md).
 
@@ -86,7 +86,7 @@ This history uses the user messages available in the project conversation, the t
 
 **Request.** List each page with a paragraph describing its purpose.
 
-**Implementation.** The route tree was read and grouped into public marketplace, account, buyer, seller, and shared transaction screens. The response identified 22 UI routes and a custom unavailable screen. Feature 011 changed the authenticated state of the existing account route and retained the detailed tools. The current route guide incorporates that change.
+**Implementation.** The route tree was read and grouped into public marketplace, account, buyer, seller, and shared transaction screens. The response identified 22 UI routes and a custom unavailable screen. Feature 010 changed the authenticated state of the existing account route and retained the detailed tools. The current route guide incorporates that change.
 
 **Evidence.** This was an explanation rather than a code change. [Current route guide](usage.md#page-guide).
 
@@ -98,25 +98,25 @@ This history uses the user messages available in the project conversation, the t
 
 **Evidence.** The reported HEAD was `ca1eb99`. [Current verification](verification.md).
 
-## 13. Feature 010 — execute the design pack and archive both briefs
+## 13. Feature 009 — execute the design pack and archive both briefs
 
-**Request.** Execute the supplied Feature 010 design pack and commit it and the original master prompt under `documents/`.
+**Request.** Execute the supplied design pack labeled Feature 010 and commit it and the original master prompt under `documents/`.
 
-**Implementation.** Both inputs were archived, with the Feature 010 Markdown available for review beside the ZIP. The redesign introduced a shared visual system and workspace shell, compacted the discovery homepage, placed mobile booking early, improved seller plan comparison, and added in-dashboard offer actions. Existing business and payment flows were exercised through browser tests. The team captured and inspected desktop and mobile screenshots across the route matrix and kept generated captures in ignored local storage. Feature identifiers in the repository jump from 008 to 010. No Feature 009 request or implementation appears in the available history.
+**Implementation.** Both inputs were archived, with the extracted Markdown available beside the ZIP. The redesign introduced a shared visual system and workspace shell, compacted discovery, placed mobile booking early, improved seller plan comparison and added in-dashboard offer actions. Browser tests exercised business and payment flows. Desktop and mobile captures stayed in ignored local storage. The feature originally used 010, matching the supplied pack, and later became Spec 009.
 
-**Evidence.** `bb01874` archived the inputs, `99077c0` specified the design, `a015b4f` delivered it, and `bc6a31b` recorded verification. [Archived inputs](../documents/README.md), [Feature 010](../specs/010-relay-design-system/spec.md), [visual QA](design/Visual-QA-Report.md).
+**Evidence.** `bb01874` archived the inputs, `99077c0` specified the design, `a015b4f` delivered it, and `bc6a31b` recorded verification. [Archived inputs](../documents/README.md), [Feature 009](../specs/009-relay-design-system/spec.md), [visual QA](design/Visual-QA-Report.md).
 
-## 14. Feature 011 — one account visible from the homepage
+## 14. Feature 010 — one account visible from the homepage
 
 **Request.** Show whether a visitor is signed in, offer sign-in from the homepage, and make the account common to buying and selling.
 
 **Implementation.** The homepage now shows **Sign in** to guests and the user's name with **My account** after verification. The shared account page exposes both activity sections using the same profile ID. Buying leads to bids, orders, reviews, and payment methods. Selling leads to publishing, offers, sales, profile editing, and billing. Older buyer registration links resolve to the same form, and task-specific deep links still work. A browser test used one session to publish an offer, buy a service, sign out, and recover both records after signing back in.
 
-**Evidence.** `791a69d` specified the behavior and `a439885` implemented it. [Feature 011](../specs/011-unified-account/spec.md).
+**Evidence.** `791a69d` specified the behavior and `a439885` implemented it. [Feature 010](../specs/010-unified-account/spec.md).
 
 ## 15. Documentation, security, coverage, and architecture diagrams
 
-**Request.** Bring the README and specifications through Feature 011 up to date, audit tests and security, explain the work prompt by prompt, generate system diagrams with Archify, and commit the documentation locally.
+**Request.** Bring the README and specifications through the unified account feature up to date, audit tests and security, explain the work prompt by prompt, generate system diagrams with Archify, and commit the documentation locally.
 
 **Implementation.** The refresh consolidated setup, operations, route descriptions, requirements, and known gaps. The diagrams are generated from repository-backed Archify inputs, and the verification report records the test and security evidence for the refresh.
 
@@ -130,21 +130,21 @@ This history uses the user messages available in the project conversation, the t
 
 **Evidence.** `b25c112` records the layout changes and regressions. [Visual QA follow-up](design/Visual-QA-Report.md#workspace-record-layout-follow-up).
 
-## 17. Feature 012 — sign into demo profiles and show what needs attention
+## 17. Feature 011 — sign into demo profiles and show what needs attention
 
 **Request.** Make switching sample profiles sign in as the selected user, give signed-in visitors a homepage bell for urgent and recent sales and bidding activity, and commit enough synthetic data for a long-running presentation.
 
 **Implementation.** The Workspace picker now creates a session for the selected demo profile. The homepage bell refreshes a private activity feed from owned orders and relevant bids. Stable fixtures add order and review history, with an isolated demo database that can be retired after the presentation.
 
-**Evidence.** `ccdeed0` delivered the behavior and `45c1e77` documented the presentation setup. [Feature 012](../specs/012-demo-sessions-activity/spec.md), [presentation setup](usage.md#configure-an-isolated-presentation-deployment).
+**Evidence.** `ccdeed0` delivered the behavior and `45c1e77` documented the presentation setup. [Feature 011](../specs/011-demo-sessions-activity/spec.md), [presentation setup](usage.md#configure-an-isolated-presentation-deployment).
 
-## 18. Feature 013 — live search and category filters
+## 18. Feature 012 — live search and category filters
 
 **Request.** Narrow the catalog while visitors type, apply sort selections immediately, and allow multiple categories.
 
 **Implementation.** The homepage updates through the catalog endpoint. Search combines partial terms and selected categories, while the URL carries filters for refresh and sharing. The browser tests exercise live typing, filtering on a phone, sorting, and browser navigation.
 
-**Evidence.** `aa2b9c2` delivered live filtering and `75218a6` documented it and updated listing search regression coverage. [Feature 013](../specs/013-live-catalog-search/spec.md).
+**Evidence.** `aa2b9c2` delivered live filtering and `75218a6` documented it and updated listing search regression coverage. [Feature 012](../specs/012-live-catalog-search/spec.md).
 
 ## 19. Audit the demo against the master prompt
 
@@ -153,3 +153,19 @@ This history uses the user messages available in the project conversation, the t
 **Implementation.** The audit checked the archived brief against the downloaded attachment, traced requirements to current code and tests, counted the fresh seed, and recorded what is simulated, partial, unverified or open. It also reconciled current setup, architecture, release notes and scope references.
 
 **Evidence.** [Item-by-item enterprise audit](enterprise-brief-status.md), [local verification](verification.md) and [current architecture](architecture.md).
+
+## 20. Publish the repository on GitHub
+
+**Request.** Push the project to a new repository under the owner's GitHub profile.
+
+**Implementation.** Created the private repository and pushed the existing history and Actions workflow to its default branch.
+
+**Evidence.** [GitHub repository](https://github.com/marko-pavkovic/MarketPlace_POC). The first push ended at `c131e4c`.
+
+## 21. Fill the gap in the Spec Kit numbering
+
+**Request.** Rename the specifications to fill the gap at 009, update related documentation and push the changes.
+
+**Implementation.** The four existing features shifted down by one number, in order. The live catalog is now Feature 012. Linked docs and browser test filenames use the new numbering, while the archived design pack and capture paths retain the labels used at delivery.
+
+**Evidence.** [Specification index and numbering map](../specs/README.md#historical-numbering).

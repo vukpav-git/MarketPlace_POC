@@ -3,7 +3,7 @@
 **Feature**: `006-seller-profiles`  
 **Status**: Accepted
 
-Feature 007 added richer storefront presentations. Feature 011 links the same profile editor from the Selling section of My account.
+Feature 007 added richer storefront presentations. Feature 010 links the same profile editor from the Selling section of My account.
 
 ## User Scenarios & Testing
 

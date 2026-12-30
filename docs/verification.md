@@ -17,7 +17,7 @@ The 2026-12-30 enterprise brief audit reran the production build, 37 Node tests 
 
 The gate covers domain rules, SQLite, identity, sandbox adapters, validated return URLs, and bounded request-body parsing. It enforces at least 80% in aggregate for **lines**, **branches**, and **functions** across these six modules. Node includes unvisited files within that scope. Current measured coverage is **97.50% lines**, **90.24% branches**, and **95.71% functions**.
 
-The prior Feature 010 percentages counted domain and SQLite only. The original brief's full four-metric and per-workspace requirement remains unverified. This measurement omits statement coverage and does not include browser code coverage.
+The prior Feature 009 percentages counted domain and SQLite only. The original brief's full four-metric and per-workspace requirement remains unverified. This measurement omits statement coverage and does not include browser code coverage.
 
 ## Security verification
 
@@ -27,4 +27,4 @@ The prior Feature 010 percentages counted domain and SQLite only. The original b
 - The request-body tests confirm that streamed byte limits hold with missing, understated, and oversized declared lengths and that decoding preserves a split UTF-8 character.
 - The audit reran both scans. npm reported zero vulnerabilities and Secretlint passed within its configured file scope. Git history and runtime-artifact verification remain open. The [security guide](../SECURITY.md) records the current trust boundary.
 
-Hosted CI, credentialed Stripe and PayPal checkout/webhook checks, formal ASVS/WCAG assessment and performance or restore tests remain open. The historical [visual QA report](design/Visual-QA-Report.md) records Feature 010 captures and the later order-layout inspection. See the [enterprise brief audit](enterprise-brief-status.md) for the remaining release gates.
+Hosted CI, credentialed Stripe and PayPal checkout/webhook checks, formal ASVS/WCAG assessment and performance or restore tests remain open. The historical [visual QA report](design/Visual-QA-Report.md) records Feature 009 captures and the later order-layout inspection. See the [enterprise brief audit](enterprise-brief-status.md) for the remaining release gates.

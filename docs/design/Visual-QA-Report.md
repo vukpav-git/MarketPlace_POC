@@ -1,10 +1,10 @@
-# Relay Feature 010 visual QA
+# Relay Feature 009 visual QA
 
 ## Evidence and reproduction
 
 Run `npm run build` and then `node scripts/capture-visual-qa.mjs after --verify --accessibility --pending` against the local production build. If using a locally installed Chrome rather than Playwright Chromium, set `RELAY_PLAYWRIGHT_CHANNEL=chrome` before running. The capture script starts an isolated loopback server and creates synthetic account, auction, order, and sandbox states in its own SQLite database. It masks the displayed MFA code, password fields, and any one-time agent-token reveal. It blocks browser requests outside the isolated server and removes the synthetic database after capture. The optional accessibility scan uses the lockfile's axe-core package. The pending capture holds and aborts one local action while the disabled submit button is visible.
 
-Screenshots and measurements are local artifacts under `.data/visual-qa/010/`. They are ignored by Git. `before-anchors/` contains first-viewport and full-page captures against the Feature 008 build. Each subsequent named capture has subdirectories for viewport and theme combinations and includes a `metrics.json` file. `desktop/` and `mobile/` contain a viewport and a full-page screenshot for every route plus the custom 404. Use the named `after/` captures as the initial visual regression baseline.
+Screenshots and measurements are local artifacts under `.data/visual-qa/010/`, which retains the original feature number. They are ignored by Git. `before-anchors/` contains first-viewport and full-page captures against the Feature 008 build. Each subsequent named capture has subdirectories for viewport and theme combinations and includes a `metrics.json` file. `desktop/` and `mobile/` contain a viewport and a full-page screenshot for every route plus the custom 404. Use the named `after/` captures as the initial visual regression baseline.
 
 Add `--compare=before` to compare the four anchor viewport images at desktop and mobile with the preserved pre-redesign run. For future revisions, give the capture a new phase name and compare it with `--compare=after`. Differences are recorded in `comparison.json` for review.
 

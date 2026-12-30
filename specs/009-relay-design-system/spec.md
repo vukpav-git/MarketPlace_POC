@@ -1,4 +1,4 @@
-# Feature 010: Relay Design System and UX Redesign
+# Feature 009: Relay Design System and UX Redesign
 
 **Status:** Implemented and locally verified
 
@@ -16,4 +16,4 @@ Preserve working routes, backend and financial rules, actual data, theme persist
 
 ## Inputs
 
-[Feature 010 brief](../../documents/Relay-SpecKit-010-Prompt.md) and [original master prompt](../../documents/Enterprise-Digital-Services-Marketplace-Master-Prompt.md).
+[Design brief titled Feature 010 in the supplied pack](../../documents/Relay-SpecKit-010-Prompt.md) and [original master prompt](../../documents/Enterprise-Digital-Services-Marketplace-Master-Prompt.md).
