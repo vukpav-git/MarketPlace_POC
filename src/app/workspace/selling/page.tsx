@@ -10,6 +10,7 @@ import {
 import { redirect } from "next/navigation";
 import { auctionIsOpen, money, plans } from "../../../lib/domain";
 import { marketplace, persona } from "../../../lib/server";
+import { withMarketplaceReturn } from "../../../lib/service-return";
 import { OfferRows } from "../offer-rows";
 import { displayDate, SaleRows } from "./commerce";
 import "./selling.css";
@@ -22,7 +23,8 @@ export default async function Selling({
   searchParams: Promise<{ notice?: string; error?: string }>;
 }) {
   const actor = await persona();
-  if (!actor) redirect("/workspace");
+  if (!actor)
+    redirect(withMarketplaceReturn("/workspace", "/workspace/selling"));
   const { notice, error } = await searchParams;
   const db = marketplace();
   const orders = db.salesHistory(actor.id);

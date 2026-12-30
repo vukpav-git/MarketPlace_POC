@@ -126,3 +126,11 @@
 - Decision: Use an App Router workspace layout and native keyboard disclosure on smaller screens. Share pending buttons and seller offer rows. Compute plan highlights from actual commission and keep the existing price, quota, and ownership logic authoritative.
 - Decision: Archive the source prompts in `documents/`. Keep generated QA screenshots in ignored local artifacts and mask one-time MFA codes before screenshot capture.
 - Evidence: [Feature 010](specs/010-relay-design-system/spec.md), [visual QA](docs/design/Visual-QA-Report.md), and the existing checkout, order, and account test suites.
+
+### DEC-0016 — One Relay account for buying and selling
+
+- Status: Accepted
+- Origin: User requested visible sign-in status and one account entry for both marketplace activities.
+- Decision: Use the verified session in the public header. Show both activity sections on `/account` and continue to route detailed tools through their existing links.
+- Decision: Use the same registration form and profile for either activity. Default successful sign-in and registration to the account page and honor explicitly allowlisted task destinations.
+- Evidence: [Feature 011](specs/011-unified-account/spec.md), including a browser journey that buys, publishes, signs out, and signs back in under one profile.

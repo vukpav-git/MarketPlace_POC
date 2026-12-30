@@ -10,15 +10,15 @@ export function withServiceReturn(path: string, value?: string) {
   return withReturn(path, serviceReturn(value));
 }
 
-export function marketplaceReturn(value?: string) {
+export function marketplaceReturn(value?: unknown) {
+  if (typeof value !== "string") return undefined;
   if (
-    value &&
-    /^\/workspace\/buying(?:\/(?:bids|purchases|reviews|payments))?$/.test(
+    /^\/workspace(?:\/buying(?:\/(?:bids|purchases|reviews|payments))?|\/selling)?$/.test(
       value,
     )
   )
     return value;
-  const plan = value?.match(/^\/workspace\/selling\/plans\/([A-Za-z]+)$/)?.[1];
+  const plan = value.match(/^\/workspace\/selling\/plans\/([A-Za-z]+)$/)?.[1];
   if (plan && isPlan(plan)) return value;
   return serviceReturn(value);
 }

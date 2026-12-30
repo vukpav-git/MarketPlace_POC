@@ -4,9 +4,9 @@ test("buyer registration from a service returns there after MFA", async ({
   page,
 }) => {
   await page.goto("/services/design-system");
-  await page.getByRole("link", { name: "Create buyer account" }).click();
+  await page.getByRole("link", { name: "Create an account" }).click();
   await expect(
-    page.getByRole("heading", { name: "Create a buyer account" }),
+    page.getByRole("heading", { name: "Create an account" }),
   ).toBeVisible();
   await page.getByLabel("Display name").fill("Jordan Buyer");
   await page.getByLabel("Email").fill("jordan003@example.test");

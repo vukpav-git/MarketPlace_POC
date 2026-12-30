@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added visible homepage sign-in and account status, shared registration, and one account overview for buying and selling.
+
 - Redesigned the Relay catalog, service details, seller plans and workspaces with shared navigation, semantic light and dark themes, and clearer transactional states.
 
 - Added a buyer dashboard with registration, personal bid and purchase history, submitted reviews and scores, and saved test cards for simulated checkout.

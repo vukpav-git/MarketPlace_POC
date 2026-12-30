@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { redirect } from "next/navigation";
 import { isOrderStatus } from "../../../../lib/domain";
-import { marketplace, persona } from "../../../../lib/server";
+import { accountId, marketplace, persona } from "../../../../lib/server";
 import { SaleRows } from "../commerce";
 import "../selling.css";
 
@@ -26,10 +26,15 @@ export default async function Sales({
   const { status: selected = "" } = await searchParams;
   const status = isOrderStatus(selected) ? selected : undefined;
   const orders = marketplace().salesHistory(actor.id, status);
+  const registered = Boolean(await accountId());
   return (
     <div className="frame interior commerce">
-      <Link className="text-link back" href="/workspace/selling">
-        <ArrowLeft size={16} /> Seller dashboard
+      <Link
+        className="text-link back"
+        href={registered ? "/account#selling" : "/workspace/selling"}
+      >
+        <ArrowLeft size={16} />{" "}
+        {registered ? "Back to account" : "Seller dashboard"}
       </Link>
       <h1>Selling history</h1>
       <p className="lead">

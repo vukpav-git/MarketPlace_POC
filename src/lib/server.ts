@@ -43,6 +43,11 @@ export async function accountId() {
   return value ? marketplace().identity.session(value) : undefined;
 }
 
+export async function accountProfile() {
+  const id = await accountId();
+  return id ? marketplace().profile(id) : undefined;
+}
+
 export async function savePersona(id: string) {
   if (await accountId()) return;
   const jar = await cookies();

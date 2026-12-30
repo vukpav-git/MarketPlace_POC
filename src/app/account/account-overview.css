@@ -1,0 +1,98 @@
+.account-overview .section-head {
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+
+.account-profile {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-wrap: anywhere;
+}
+
+.account-overview :is(h2, .account-profile) svg {
+  flex: none;
+  color: var(--purple-ink);
+}
+
+.account-sections {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.account-sections section {
+  scroll-margin-top: 16px;
+}
+
+.account-sections section:target {
+  border-color: var(--raised-line);
+}
+
+.account-sections h2 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.account-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-block: 16px;
+}
+
+.account-metrics > div {
+  padding: 10px 12px;
+  border-radius: var(--radius-control);
+  background: var(--raised);
+}
+
+.account-metrics dt {
+  color: var(--muted);
+  font-weight: 750;
+  font-size: 0.8rem;
+}
+
+.account-metrics dd {
+  margin: 2px 0 0;
+  font: 700 1.65rem var(--head);
+  font-variant-numeric: tabular-nums;
+}
+
+.account-links {
+  margin-top: 12px;
+}
+
+.account-links a {
+  min-height: 44px;
+}
+
+.account-tools {
+  margin-top: 16px;
+}
+
+.account-tools .text-link {
+  margin-top: 8px;
+  min-height: 44px;
+}
+
+.account-shortcuts {
+  display: none;
+}
+
+@media (max-width: 630px) {
+  .account-shortcuts {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .account-shortcuts a {
+    flex: 1;
+  }
+
+  .account-sections {
+    grid-template-columns: 1fr;
+  }
+}

@@ -135,6 +135,12 @@ test("buyer onboarding accepts known dashboard paths and rejects unchecked redir
     "/workspace/buying/payments",
   );
   assert.equal(marketplaceReturn("/workspace/buying/another-buyer"), undefined);
+  assert.equal(marketplaceReturn("/workspace/selling"), "/workspace/selling");
+  assert.equal(marketplaceReturn("/workspace"), "/workspace");
+  assert.equal(
+    marketplaceReturn(["/workspace/selling", "//example.test"]),
+    undefined,
+  );
   assert.equal(marketplaceReturn("//example.test/workspace/buying"), undefined);
 });
 

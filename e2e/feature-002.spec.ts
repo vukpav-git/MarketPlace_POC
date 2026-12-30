@@ -16,9 +16,7 @@ test("registers with simulated MFA and completes a scoped agent listing journey"
   const code = await page.getByLabel("Test code").textContent();
   await page.getByLabel("Verification code").fill(code ?? "");
   await page.getByRole("button", { name: "Verify sign-in" }).click();
-  await expect(
-    page.getByRole("heading", { name: "Feature Buyer’s workspace" }),
-  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: "My account" })).toBeVisible();
   await page.getByRole("link", { name: "Agent tokens" }).click();
   await page.getByLabel("Token name").fill("Test publisher");
   for (const scope of [

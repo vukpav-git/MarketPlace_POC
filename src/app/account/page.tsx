@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { accountId } from "../../lib/server";
+import { accountProfile } from "../../lib/server";
 import {
   marketplaceReturn,
   withMarketplaceReturn,
 } from "../../lib/service-return";
 import { startAccount } from "./actions";
 import { SubmitButton } from "../submit-button";
+import { AccountOverview } from "./account-overview";
 
 export const metadata = { title: "Account" };
 
@@ -16,34 +17,24 @@ export default async function Account({
   searchParams: Promise<{ mode?: string; error?: string; returnTo?: string }>;
 }) {
   const { mode, error, returnTo } = await searchParams;
-  if (await accountId()) redirect(marketplaceReturn(returnTo) ?? "/workspace");
-  const buyer = mode === "buyer";
-  const register = buyer || mode === "register";
+  const destination = marketplaceReturn(returnTo);
+  const profile = await accountProfile();
+  if (profile) {
+    if (destination) redirect(destination);
+    return <AccountOverview profile={profile} />;
+  }
+  const register = mode === "register" || mode === "buyer";
   return (
     <div className="frame interior editor account-editor">
-      <h1>
-        {buyer
-          ? "Create a buyer account"
-          : register
-            ? "Create an account"
-            : "Sign in"}
-      </h1>
-      <p className="lead">
-        {buyer
-          ? "Order services and share feedback after delivery is complete."
-          : "Use a local account to buy, sell and manage agent access."}
-      </p>
+      <h1>{register ? "Create an account" : "Sign in"}</h1>
+      <p className="lead">Use one Relay account to buy and sell services.</p>
       <form className="panel listing-form" action={startAccount}>
         <input
           type="hidden"
           name="mode"
-          value={buyer ? "buyer" : register ? "register" : "signin"}
+          value={register ? "register" : "signin"}
         />
-        <input
-          type="hidden"
-          name="returnTo"
-          value={marketplaceReturn(returnTo) ?? ""}
-        />
+        <input type="hidden" name="returnTo" value={destination ?? ""} />
         {error && (
           <p className="alert error form-wide" role="alert">
             {error.slice(0, 280)}
@@ -93,12 +84,8 @@ export default async function Account({
         <Link
           className="text-link form-wide"
           href={withMarketplaceReturn(
-            register
-              ? "/account"
-              : returnTo
-                ? "/account?mode=buyer"
-                : "/account?mode=register",
-            returnTo,
+            register ? "/account" : "/account?mode=register",
+            destination,
           )}
         >
           {register ? "Sign in instead" : "Create an account"}

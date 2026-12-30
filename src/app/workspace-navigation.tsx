@@ -11,13 +11,38 @@ import {
   ReceiptText,
   ShoppingBag,
   Store,
+  UserRound,
+  type LucideIcon,
 } from "lucide-react";
 import "./workspace-shell.css";
 
-const links = [
-  { href: "/workspace", label: "Overview", Icon: House },
-  { href: "/workspace/buying", label: "Buying", Icon: ShoppingBag },
-  { href: "/workspace/selling", label: "Selling", Icon: Store },
+type WorkspaceLink = {
+  href: string;
+  label: string;
+  Icon: LucideIcon;
+  accountLabel?: string;
+  accountHref?: string;
+};
+
+const links: WorkspaceLink[] = [
+  {
+    href: "/workspace",
+    label: "Overview",
+    accountLabel: "Activity",
+    Icon: House,
+  },
+  {
+    href: "/workspace/buying",
+    accountHref: "/account#buying",
+    label: "Buying",
+    Icon: ShoppingBag,
+  },
+  {
+    href: "/workspace/selling",
+    accountHref: "/account#selling",
+    label: "Selling",
+    Icon: Store,
+  },
   {
     href: "/workspace/selling/sales",
     label: "Sales history",
@@ -38,7 +63,10 @@ export function WorkspaceNavigation({ hasAccount }: { hasAccount: boolean }) {
   const items = links.filter(
     ({ href }) => hasAccount || href !== "/account/tokens",
   );
-  const active = items.findLast(
+  const navigationItems = hasAccount
+    ? [{ href: "/account", label: "My account", Icon: UserRound }, ...items]
+    : items;
+  const active = navigationItems.findLast(
     ({ href }) =>
       path === href || (href !== "/workspace" && path.startsWith(href + "/")),
   )?.href;
@@ -52,19 +80,25 @@ export function WorkspaceNavigation({ hasAccount }: { hasAccount: boolean }) {
 
   const navigation = (
     <nav aria-label="Workspace navigation">
-      {items.map(({ href, label, Icon }) => (
-        <Link
-          key={href}
-          href={href}
-          aria-current={
-            active === href ? (path === href ? "page" : "location") : undefined
-          }
-          onClick={close}
-        >
-          <Icon size={17} aria-hidden="true" />
-          {label}
-        </Link>
-      ))}
+      {navigationItems.map(
+        ({ href, accountHref, label, accountLabel, Icon }) => (
+          <Link
+            key={href}
+            href={hasAccount && accountHref ? accountHref : href}
+            aria-current={
+              active === href
+                ? path === href
+                  ? "page"
+                  : "location"
+                : undefined
+            }
+            onClick={close}
+          >
+            <Icon size={17} aria-hidden="true" />
+            {hasAccount && accountLabel ? accountLabel : label}
+          </Link>
+        ),
+      )}
     </nav>
   );
 

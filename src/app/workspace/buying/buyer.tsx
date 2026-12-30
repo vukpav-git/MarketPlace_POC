@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowRight, CreditCard, Gavel, Receipt, Star } from "lucide-react";
-import { persona } from "../../../lib/server";
+import { accountId, persona } from "../../../lib/server";
 import { withMarketplaceReturn } from "../../../lib/service-return";
 import "../selling/selling.css";
 import "./buying.css";
@@ -22,7 +22,7 @@ export async function buyerAt(path = buying) {
   return buyer;
 }
 
-export function BuyerFrame({
+export async function BuyerFrame({
   title,
   path = buying,
   subtitle,
@@ -33,13 +33,24 @@ export function BuyerFrame({
   subtitle: string;
   children: ReactNode;
 }) {
+  const registered = Boolean(await accountId());
   return (
     <div className="frame interior commerce buying">
       <Link
         className="text-link back"
-        href={path === buying ? "/workspace" : buying}
+        href={
+          registered
+            ? "/account#buying"
+            : path === buying
+              ? "/workspace"
+              : buying
+        }
       >
-        {path === buying ? "Back to workspace" : "Back to buyer dashboard"}
+        {registered
+          ? "Back to account"
+          : path === buying
+            ? "Back to workspace"
+            : "Back to buyer dashboard"}
       </Link>
       <header className="commerce-hero">
         <div>

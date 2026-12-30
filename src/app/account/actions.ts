@@ -21,9 +21,9 @@ const cookieOptions = { httpOnly: true, sameSite: "lax" as const, path: "/" };
 export async function startAccount(form: FormData) {
   const mode = field(form, "mode");
   const register = mode === "register" || mode === "buyer";
-  const path = register ? "/account?mode=" + mode : "/account";
+  const path = register ? "/account?mode=register" : "/account";
   const returnTo = marketplaceReturn(field(form, "returnTo"));
-  if (await accountId()) redirect(returnTo ?? "/workspace");
+  if (await accountId()) redirect(returnTo ?? "/account");
   const identity = marketplace().identity;
   const email = field(form, "email");
   const password = field(form, "password");
@@ -75,7 +75,7 @@ export async function checkAccount(form: FormData) {
     ...cookieOptions,
     maxAge: sessionAge / 1000,
   });
-  redirect(returnTo ?? "/workspace");
+  redirect(returnTo ?? "/account");
 }
 
 export async function signOutAccount() {

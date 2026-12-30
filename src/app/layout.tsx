@@ -1,6 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowUpRight, Layers3, Monitor, Moon, Sun } from "lucide-react";
+import {
+  ArrowUpRight,
+  Layers3,
+  Monitor,
+  Moon,
+  Sun,
+  UserRound,
+} from "lucide-react";
+import { accountProfile } from "../lib/server";
 import { getTheme, selectTheme } from "./theme";
 import { PublicNavigation } from "./public-navigation";
 import "@fontsource-variable/manrope";
@@ -31,7 +39,7 @@ function Brand() {
 export default async function Layout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  const theme = await getTheme();
+  const [theme, profile] = await Promise.all([getTheme(), accountProfile()]);
   const themeOptions = [
     { value: "system", label: "System", icon: Monitor },
     { value: "light", label: "Light", icon: Sun },
@@ -48,7 +56,7 @@ export default async function Layout({
         <header className="header">
           <div className="frame header-inner">
             <Brand />
-            <PublicNavigation />
+            <PublicNavigation showWorkspace={!profile} />
             <div className="header-actions">
               <details className="theme" key={theme}>
                 <summary
@@ -76,12 +84,29 @@ export default async function Layout({
                   ))}
                 </form>
               </details>
-              <Link
-                href="/workspace"
-                className="button button-outline header-button"
-              >
-                Workspace <ArrowUpRight size={15} />
-              </Link>
+              {profile ? (
+                <Link
+                  href="/account"
+                  className="button button-outline header-account"
+                  aria-label="My account"
+                  aria-describedby="header-account-status"
+                >
+                  <UserRound size={17} aria-hidden="true" />
+                  <span className="header-account-copy">
+                    <strong>My account</strong>
+                    <span id="header-account-status" title={profile.name}>
+                      Signed in as {profile.name}
+                    </span>
+                  </span>
+                </Link>
+              ) : (
+                <Link
+                  href="/account"
+                  className="button button-primary header-button"
+                >
+                  Sign in
+                </Link>
+              )}
             </div>
           </div>
         </header>

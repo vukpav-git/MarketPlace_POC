@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { redirect } from "next/navigation";
 import { money, plans } from "../../../../lib/domain";
-import { marketplace, persona } from "../../../../lib/server";
+import { accountId, marketplace, persona } from "../../../../lib/server";
 import { displayDate } from "../commerce";
 import "../selling.css";
 
@@ -22,11 +22,16 @@ export default async function Billing({
   );
   const latest = entries.find((entry) => !entry.demo);
   const currentTerm = latest?.plan === actor.plan ? latest : undefined;
+  const registered = Boolean(await accountId());
 
   return (
     <div className="frame interior commerce">
-      <Link className="text-link back" href="/workspace/selling">
-        <ArrowLeft size={16} /> Seller dashboard
+      <Link
+        className="text-link back"
+        href={registered ? "/account#selling" : "/workspace/selling"}
+      >
+        <ArrowLeft size={16} />{" "}
+        {registered ? "Back to account" : "Seller dashboard"}
       </Link>
       <h1>Plan &amp; billing</h1>
       {confirmed && (

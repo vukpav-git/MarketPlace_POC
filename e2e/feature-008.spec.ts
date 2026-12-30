@@ -80,7 +80,7 @@ test("a registered buyer saves a test card, uses it at checkout and removes it",
   await page.setViewportSize({ width: 320, height: 844 });
   await page.emulateMedia({ colorScheme: "dark" });
   await page.goto("/workspace/buying");
-  await page.getByRole("link", { name: "Create buyer account" }).click();
+  await page.getByRole("link", { name: "Create an account" }).click();
   await page.getByLabel("Display name").fill("Taylor Buyer");
   await page.getByLabel("Email").fill("taylor-wallet@example.test");
   await page.getByLabel("Password").fill("local-demo-password-008");

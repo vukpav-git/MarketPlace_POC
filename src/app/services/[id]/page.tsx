@@ -195,11 +195,11 @@ export default async function ServicePage({
               <Link
                 className="text-link"
                 href={withServiceReturn(
-                  "/account?mode=buyer",
+                  "/account?mode=register",
                   "/services/" + item.id,
                 )}
               >
-                Create buyer account
+                Create an account
               </Link>
               <Link
                 className="text-link"
