@@ -13,7 +13,7 @@ export function SaleRows({ orders }: { orders: OrderDetails[] }) {
   return (
     <div className="workspace-list">
       {orders.map((order) => (
-        <article className="panel order-row commerce-sale" key={order.id}>
+        <article className="panel order-row" key={order.id}>
           <div>
             <span className="pill" data-status={order.status}>
               {order.status}
@@ -28,11 +28,9 @@ export function SaleRows({ orders }: { orders: OrderDetails[] }) {
           </div>
           <div className="order-total">
             <strong>{money(order.total)}</strong>
-            <small>
-              {order.status === "cancelled"
-                ? "Cancelled"
-                : money(order.sellerAmount) + " seller share"}
-            </small>
+            {order.status !== "cancelled" && (
+              <small>{money(order.sellerAmount)} seller share</small>
+            )}
           </div>
           <Link
             className="button button-outline row-actions"

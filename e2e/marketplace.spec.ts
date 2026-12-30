@@ -39,7 +39,9 @@ test("desktop buyer checks out, seller delivers and buyer accepts", async ({
       }),
     })
     .filter({ has: page.getByText("Sale", { exact: true }) });
-  await expect(order.getByText("$496 seller share · $124 fee")).toBeVisible();
+  const financials = order.locator(".order-total");
+  await expect(financials).toContainText("$496 seller share");
+  await expect(financials).toContainText("$124 fee");
   await order.getByRole("button", { name: "Mark delivered" }).click();
   await profile(page, "ava");
   await page.getByRole("button", { name: "Accept delivery" }).click();

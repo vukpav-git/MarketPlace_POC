@@ -2,7 +2,7 @@
 
 ## Current documentation and security refresh
 
-The local suite includes 34 Node tests and 29 Playwright browser tests. Node checks the real SQLite adapter and runs provider contract fixtures without outbound calls. Browser tests exercise public navigation, unified registration and MFA, listing and order workflows, token permissions, seller plans, auctions, reviews, and the buyer wallet.
+The local suite includes 34 Node tests and 31 Playwright browser tests. Node checks the real SQLite adapter and runs provider contract fixtures without outbound calls. Browser tests exercise public navigation, unified registration and MFA, listing and order workflows, layout alignment, token permissions, seller plans, auctions, reviews, and the buyer wallet.
 
 | Check                             | Scope                                                                                                                        |
 | --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |

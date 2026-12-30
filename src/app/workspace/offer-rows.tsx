@@ -69,8 +69,10 @@ export function OfferRows({
                 )}
               </h3>
             </div>
-            <div className="offer-amount">
-              {amountLabel && <small className="muted">{amountLabel}</small>}
+            <div className="row-value">
+              {amountLabel && (
+                <small className="muted block">{amountLabel}</small>
+              )}
               <strong>{money(amount)}</strong>
             </div>
             {!auction && item.state !== "archived" && (

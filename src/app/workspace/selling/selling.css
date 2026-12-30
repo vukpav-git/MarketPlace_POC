@@ -204,11 +204,6 @@
   text-underline-offset: 3px;
 }
 
-.offer-amount {
-  display: grid;
-  font-variant-numeric: tabular-nums;
-}
-
 .seller-dashboard-plan > .muted {
   font-size: 0.875rem;
 }
@@ -254,15 +249,6 @@
   .seller-dashboard-stats > div {
     grid-template-columns: auto minmax(0, 1fr) minmax(0, auto);
     grid-template-rows: auto;
-  }
-
-  .seller-dashboard-section .order-row {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-
-  .seller-dashboard-section .row-actions {
-    grid-column: 1 / -1;
-    justify-self: start;
   }
 }
 @media (max-width: 650px) {

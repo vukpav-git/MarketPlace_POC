@@ -13,7 +13,7 @@ Use the shared button, panel, alert, empty-state, and record-row classes for for
 - **Discovery.** A centered editorial hero pairs the working search with existing photography. Compact category links lead into a grid of actual offers. Essential mobile navigation precedes decorative imagery.
 - **Public detail.** Seller identity, reviews, and offer terms come from live local data. Booking is prominently placed and static when it cannot fit alongside the offer. Use shared service imagery and cards for storefront offers.
 - **Comparison.** Plans show actual published prices, allowances, commission and share. A lowest-commission distinction is based on the plan values. Current-plan controls communicate state without implying a recommendation.
-- **Workspace.** A persistent navigation column turns into a native disclosure at smaller widths. Within collections, records stack while retaining dates, status, pricing, and actions. Inner navigation and route-specific forms retain existing deep links.
+- **Workspace.** A persistent navigation column turns into a native disclosure at smaller widths. Record lists align money and actions across rows on desktop. When the list is narrow, actions move below the record while dates, status, and totals stay together. Inner navigation and route-specific forms retain existing deep links.
 - **Focused transaction.** Registration, verification, order details, review, and plan confirmation use readable narrow layouts and show test-payment and order states in context.
 
 See the [route matrix](Route-Migration-Matrix.md) and [visual QA report](Visual-QA-Report.md) for verification.

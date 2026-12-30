@@ -66,7 +66,7 @@ export default async function Billing({
           <div className="workspace-list">
             {entries.map((entry) => (
               <article
-                className="panel order-row commerce-sale"
+                className="panel order-row order-row--summary"
                 key={entry.id}
                 id={"receipt-" + entry.id}
               >
@@ -80,7 +80,7 @@ export default async function Billing({
                     {entry.endsAt ? " – " + displayDate(entry.endsAt) : ""}
                   </p>
                 </div>
-                <strong>{money(entry.amount)}</strong>
+                <strong className="row-value">{money(entry.amount)}</strong>
               </article>
             ))}
           </div>

@@ -148,8 +148,11 @@ export default async function Workspace({
                         : "Awaiting verification"}
                   </p>
                 </div>
-                <span>{money(payment.total)}</span>
-                <Link className="text-link" href={"/payments/" + payment.id}>
+                <strong className="row-value">{money(payment.total)}</strong>
+                <Link
+                  className="button button-outline row-actions"
+                  href={"/payments/" + payment.id}
+                >
                   Open payment
                 </Link>
               </div>
@@ -207,7 +210,7 @@ export default async function Workspace({
                       </span>
                       <h3>{bid.title}</h3>
                     </div>
-                    <strong>{money(bid.ownBid)}</strong>
+                    <strong className="row-value">{money(bid.ownBid)}</strong>
                     {bid.order ? (
                       <Link
                         className="button button-outline row-actions"
@@ -239,7 +242,7 @@ export default async function Workspace({
               </Link>
             </div>
             {orders.length ? (
-              <div className="workspace-list">
+              <div className="workspace-list order-list">
                 {orders.map((order) => (
                   <article
                     className="panel order-row"
@@ -248,7 +251,9 @@ export default async function Workspace({
                   >
                     <div>
                       <div className="row-meta">
-                        <span className="pill">{order.status}</span>
+                        <span className="pill" data-status={order.status}>
+                          {order.status}
+                        </span>
                         <span>
                           {actor.id === order.buyer ? "Purchase" : "Sale"}
                         </span>
@@ -263,12 +268,13 @@ export default async function Workspace({
                     </div>
                     <div className="order-total">
                       <strong>{money(order.total)}</strong>
-                      {actor.id === order.seller && (
-                        <small>
-                          {money(order.sellerAmount)} seller share ·{" "}
-                          {money(order.fee)} fee
-                        </small>
-                      )}
+                      {actor.id === order.seller &&
+                        order.status !== "cancelled" && (
+                          <small>
+                            {money(order.sellerAmount)} seller share <br />
+                            {money(order.fee)} fee
+                          </small>
+                        )}
                     </div>
                     <div className="row-actions">
                       <Link

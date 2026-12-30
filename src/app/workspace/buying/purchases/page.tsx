@@ -69,7 +69,7 @@ export default async function Purchases({
                         : "Awaiting verification"}
                   </p>
                 </div>
-                <strong>{money(payment.total)}</strong>
+                <strong className="row-value">{money(payment.total)}</strong>
                 <Link
                   className="button button-outline row-actions"
                   href={"/payments/" + payment.id}
@@ -88,7 +88,7 @@ export default async function Purchases({
             : "Your orders will appear here after checkout."}
         </p>
       )}
-      <div className="workspace-list">
+      <div className="workspace-list order-list">
         {orders.map((order) => {
           const action =
             order.status === "delivered"
@@ -115,7 +115,7 @@ export default async function Purchases({
                   </p>
                 )}
               </div>
-              <strong>{money(order.total)}</strong>
+              <strong className="row-value">{money(order.total)}</strong>
               <div className="row-actions">
                 <Link
                   className="button button-outline"

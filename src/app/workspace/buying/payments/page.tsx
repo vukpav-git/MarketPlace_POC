@@ -38,17 +38,24 @@ export default async function PaymentMethods({
       {methods.length === 0 && (
         <p className="empty">No saved payment methods.</p>
       )}
-      <div className="workspace-list">
+      <div className="workspace-list payment-methods-list">
         {methods.map((method) => {
           const { brand, last4 } = testCards[method.kind];
           return (
-            <article className="panel order-row" key={method.id}>
-              <h2 className="flex items-center gap-2 text-lg">
-                <CreditCard size={22} aria-hidden="true" /> {brand} ending in{" "}
-                {last4}
-              </h2>
+            <article
+              className="panel order-row order-row--tools"
+              key={method.id}
+            >
               <div>
-                {method.isDefault && <span className="pill">Default</span>}
+                <h2 className="flex items-center gap-2 text-lg">
+                  <CreditCard
+                    size={22}
+                    className="shrink-0"
+                    aria-hidden="true"
+                  />{" "}
+                  {brand} ending in {last4}
+                </h2>
+                {method.isDefault && <span className="pill mt-1">Default</span>}
               </div>
               <form action={changePaymentMethod} className="row-actions">
                 <input type="hidden" name="id" value={method.id} />

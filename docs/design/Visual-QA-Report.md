@@ -67,3 +67,9 @@ npm audit --audit-level=high
 node scripts/capture-visual-qa.mjs after --verify --accessibility --pending --compare=before
 npm run start
 ```
+
+## Workspace record layout follow-up
+
+The spacing follow-up reproduced five different desktop total positions in mixed Workspace orders and five action starts in Purchase history. Playwright regression checks now assert one amount boundary and a common action start in Workspace orders, with matching action alignment in Purchase history. At 320 CSS pixels the order controls move below the record.
+
+Reviewed the order and purchase lists, order details, bid history, seller dashboard, selling history, billing, and saved-card rows on desktop and mobile. Targeted checks at 320, 768, 1024, and 1440 CSS pixels found no horizontal clipping in the seven inspected collections. The broader Playwright capture passed 127 route and state checks. Before and after captures are in `.data/visual-qa/010/order-layout-before/` and `.data/visual-qa/010/order-layout-after/`.

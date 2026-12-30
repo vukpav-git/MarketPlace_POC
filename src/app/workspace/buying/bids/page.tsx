@@ -38,7 +38,10 @@ export default async function BuyerBids() {
       )}
       <div className="workspace-list">
         {bids.map((bid) => (
-          <article className="panel order-row" key={bid.listing}>
+          <article
+            className="panel order-row order-row--comparison"
+            key={bid.listing}
+          >
             <div>
               <span className="pill">{status(bid)}</span>
               <h2 className="text-lg">{bid.title}</h2>
@@ -60,15 +63,22 @@ export default async function BuyerBids() {
                 </ul>
               </details>
             </div>
-            <div>
-              <p>
-                My highest bid <strong>{money(bid.ownBid)}</strong>
-              </p>
-              <p>
-                {bid.open ? "Current highest" : "Winning bid"}{" "}
-                <strong>{money(bid.highestBid)}</strong>
-              </p>
-            </div>
+            <dl className="row-value grid gap-1">
+              <div>
+                <dt className="muted">My highest bid</dt>
+                <dd>
+                  <strong>{money(bid.ownBid)}</strong>
+                </dd>
+              </div>
+              <div>
+                <dt className="muted">
+                  {bid.open ? "Current highest" : "Winning bid"}
+                </dt>
+                <dd>
+                  <strong>{money(bid.highestBid)}</strong>
+                </dd>
+              </div>
+            </dl>
             <div className="row-actions">
               {bid.order && (
                 <Link

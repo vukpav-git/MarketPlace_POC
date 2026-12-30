@@ -25,7 +25,10 @@ export default async function Tokens() {
         <div className="workspace-list mt-3">
           {tokens.length === 0 && <p className="empty">No tokens issued.</p>}
           {tokens.map((token) => (
-            <article key={token.id} className="panel order-row">
+            <article
+              key={token.id}
+              className="panel order-row order-row--tools"
+            >
               <div>
                 <h3>{token.name}</h3>
                 <p className="muted">{token.scopes}</p>
@@ -37,9 +40,9 @@ export default async function Tokens() {
                 </p>
               </div>
               {token.revoked ? (
-                <span className="pill">Revoked</span>
+                <span className="pill row-actions">Revoked</span>
               ) : (
-                <form action={revokeAgentToken}>
+                <form action={revokeAgentToken} className="row-actions">
                   <input type="hidden" name="id" value={token.id} />
                   <SubmitButton
                     className="button button-outline"

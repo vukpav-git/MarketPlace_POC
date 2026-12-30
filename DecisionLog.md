@@ -142,3 +142,9 @@
 - Decision: Document the current workspace and account behavior alongside the original feature decisions. Record the unused 009 identifier and distinguish hosted/provider verification from tests using local fixtures.
 - Decision: Share a streaming byte limit between agent listing JSON and payment webhook bodies. Expand the existing aggregate coverage gate to identity, sandbox adapters, validated return paths, and request-body parsing.
 - Evidence: [Verification](docs/verification.md), [security](SECURITY.md), [prompt history](docs/prompt-history.md), and [diagram sources](docs/diagrams/README.md).
+
+### DEC-0018 — Align workspace records across order states
+
+- Origin: The workspace Orders list scattered totals and action buttons across rows with different content.
+- Decision: Give related records stable amount and action columns on wider lists, and use the list's available width to reflow actions below the record on phones and in narrow dashboard panels. Use the same status styling across order lists.
+- Evidence: Playwright geometry checks cover mixed states in the workspace and Purchase history. The [visual QA report](docs/design/Visual-QA-Report.md) records the cross-page follow-up.
