@@ -3,6 +3,8 @@
 **Feature**: `006-seller-profiles`  
 **Status**: Accepted
 
+Feature 007 added richer storefront presentations. Feature 011 links the same profile editor from the Selling section of My account.
+
 ## User Scenarios & Testing
 
 1. **Research a seller.** A visitor follows a seller's name from the catalog or a service page and sees their name, introduction, skills, average rating, jobs sold and active offers without signing in.

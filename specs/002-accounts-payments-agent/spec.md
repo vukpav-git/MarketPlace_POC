@@ -12,3 +12,5 @@
 ## Scope
 
 This is a local release. Simulated MFA displays the challenge in the browser without any external delivery. Payments cover hosted buyer checkout, signature verification handlers and local seller economics. Provider marketplace onboarding, transfers, subscriptions, refunds, verified external webhook delivery and public-facing identity recovery require additional work.
+
+The current entry is [My account](../011-unified-account/spec.md). Targeted registration and sign-in retain validated return paths. The agent listing and webhook handlers enforce byte limits during streaming. [Operator guide](../../docs/feature-002.md), [verification](../../docs/verification.md).

@@ -7,12 +7,12 @@
 
 ### User Story 1 — Register as a buyer (P1)
 
-A visitor can create a buyer account from a service page or the marketplace and use it to purchase and review services.
+A visitor can create a shared marketplace account from a service page or the marketplace and use it to purchase and review services.
 
 **Independent Test**: Register from a service page, complete the local verification step, and land back on that service as the new buyer.
 
-1. Given a signed-out visitor, when they choose buyer registration, then they can provide a display name, email and password.
-2. Given a visitor who started on a service page, when they complete registration and verification, then they return to that service; direct registration opens the workspace.
+1. Given a signed-out visitor, when they choose **Create an account**, then they can provide a display name, email and password.
+2. Given a visitor who started on a service page, when they complete registration and simulated MFA, then they return to that service. Direct registration opens **My account**.
 3. Given an existing account, when its owner signs in, then that account remains eligible to buy and review.
 
 ### User Story 2 — Review a completed purchase (P1)
@@ -41,7 +41,7 @@ Reject blank descriptions, descriptions over 1,000 characters, fractional rating
 - **FR-002** Return buyers who started from a listing to that listing after verification.
 - **FR-003** Allow one review per completed order, submitted only by its buyer, with a 1–5 whole-number rating and 1–1,000 characters of trimmed text.
 - **FR-004** Show public reviews on the listing, plus a rating average and review count on the listing and catalog cards.
-- **FR-005** Seed four synthetic reviews on three offered services with corresponding completed sample orders. Label sample reviews and summaries that include them.
+- **FR-005** Seed order-backed synthetic reviews and identify sample feedback in reviews and summaries. Feature 003 introduced four. Features 006 and 008 expanded the current seed to seven reviews on five services.
 - **FR-006** Preserve prior accounts, demo profiles, offers and orders.
 
 ### Key Entities
@@ -53,7 +53,7 @@ Reject blank descriptions, descriptions over 1,000 characters, fractional rating
 
 - **SC-001** A new buyer can start registration from a service and return to that service after verification.
 - **SC-002** An eligible buyer can post one review that appears on the public service page; repeated and unauthorized attempts are rejected.
-- **SC-003** A fresh demo shows four sample reviews on three services, and replaying the seed creates zero duplicates.
+- **SC-003** A fresh demo shows seven sample reviews on five services, and replaying the seed creates zero duplicates.
 
 ## Assumptions
 

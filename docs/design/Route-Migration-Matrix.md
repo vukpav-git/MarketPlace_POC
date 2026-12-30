@@ -2,6 +2,8 @@
 
 All 22 routes and the custom 404 use the updated page patterns and were exercised in desktop and mobile Chromium. Dynamic pages use synthetic records. The [visual QA report](Visual-QA-Report.md) links each capture set and describes the additional states and checks.
 
+This matrix preserves the Feature 010 capture scope. The [current page guide](../usage.md#page-guide) also covers Feature 011's homepage session state and the signed-in unified account view.
+
 | Route                             | Treatment and representative states                                                                             |
 | --------------------------------- | --------------------------------------------------------------------------------------------------------------- |
 | `/`                               | Compact editorial discovery, category thumbnails, real offer cards, search, sort, and filtered or empty results |

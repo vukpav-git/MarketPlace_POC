@@ -1,21 +1,39 @@
-# Local architecture and migration
+# Relay architecture and data model
 
-```mermaid
-flowchart LR
-    Browser --> Pages[Next.js pages and server actions]
-    Client[Catalog API client] --> API[GET /api/v1/services]
-    Pages --> Store[Marketplace adapter and domain rules]
-    API --> Store
-    Store --> DB[(Local SQLite)]
-```
+Relay is a modular monolith that runs on one local Node.js process. Next.js App Router hosts public pages, account flows, server actions, and REST route handlers. The [system diagram](diagrams/system.svg) shows the process boundary and optional test-provider calls. [Run and present Relay](usage.md) lists the user-facing routes.
 
-- `src/app` serves the catalog, provider pages, four-plan comparison and workspace. Next.js server actions handle authenticated-by-persona demo writes.
-- `src/lib/domain.ts` defines commercial terms, input expectations and order transitions. `src/lib/sqlite.ts` owns the schema, parameterized queries and write transactions.
-- Profiles own listings. Orders reference buyer, seller and listing, and also preserve the title, integer-cent total, seller amount, fee and session count at checkout.
-- New listing publication uses a UTC calendar-month quota as well as an active limit. Pausing releases one active slot. Reactivating a listing uses an active slot without consuming a new publication.
-- SQLite uses foreign keys and immediate write transactions. Purchase availability includes both active orders and delivered orders awaiting acceptance. The idempotency key is unique per buyer, and reuse with a different listing fails.
-- A successful checkout creates the order and its simulated economics in one transaction. Capacity releases upon cancellation or acceptance. Session attendance does not create additional charges.
+## Runtime responsibilities
+
+| Area                             | Main source                                                              | Responsibility                                                                                                                              |
+| -------------------------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| Public marketplace and workspace | `src/app/`                                                               | Server-rendered catalog, storefronts, offers, account, review, and order screens. Client components handle focused UI interactions.         |
+| Account and actor resolution     | `src/app/account/actions.ts`, `src/lib/server.ts`, `src/lib/identity.ts` | Resolve the current verified session or seeded demo persona. A registered account shares one marketplace profile ID for buying and selling. |
+| Business rules                   | `src/lib/domain.ts`                                                      | Plan terms, money utilities, validations, and permitted order state transitions.                                                            |
+| Data and write consistency       | `src/lib/sqlite.ts`                                                      | Schema creation, stable seeding, private and public queries, ownership checks, and transactions.                                            |
+| Catalog and agent REST           | `src/app/api/v1/`, `src/lib/agent-api.ts`                                | Public catalog reads and private, permission-scoped listing operations.                                                                     |
+| Sandbox integrations             | `src/lib/sandbox.ts`, `src/app/payments/actions.ts`, webhook route       | Start test checkout, verify provider results, and finalize a matching local reservation.                                                    |
+| Verification                     | `tests/`, `e2e/`, `.github/workflows/quality.yml`                        | Real-SQLite rules and concurrency, mocked provider contracts, browser journeys, and CI configuration.                                       |
+
+## Data ownership
+
+- **Identity.** Profiles own marketplace activity. Registered accounts add identities, sessions, simulated MFA challenges, and scoped agent credentials. Demo persona cookies select synthetic profiles separately.
+- **Offers.** A listing belongs to a seller. Seller profile details store the public bio and skills. One auction can attach to a listing, with bidder records and an optional claimed order. Draft and archive behavior is supported through the seller API.
+- **Orders.** An order references the listing, buyer, and seller. It preserves the offer title, integer-cent total, fee, seller share, and session entitlement at acceptance of checkout or claim. Date and payment-display metadata are recorded separately for newer orders. Private order access is checked against the two parties.
+- **Billing.** Simulated plan receipts record a chosen tier and term. Sandbox payment rows capture provider references, capacity reservations, and the terms needed to create an order after confirmation. The test wallet keeps predefined fixture keys and a default. Removing a wallet card leaves the earlier receipt display label intact.
+- **Reviews.** A unique order reference allows one review for a completed order. The buyer, seller, and service follow from that order. Synthetic feedback is marked and can contribute to displayed aggregates.
+
+The adapter initializes SQLite with foreign keys, a busy timeout, and write-ahead logging. Writes that must be atomic use `BEGIN IMMEDIATE`. The local database lives under `.data/`, outside the application bundle and Git history.
+
+## Commercial invariants
+
+- New listing publication uses a UTC calendar-month quota and an active-offer allowance. Pausing frees an active slot. Reactivation reuses an active slot without consuming a new publication.
+- Capacity accounts for active and delivered orders plus unexpired pending sandbox reservations. A buyer cannot purchase their own listing. Local checkout keys are unique per buyer. Reusing the same key for a different listing fails.
+- A fixed-price checkout uses the listed price, while the auction winner claims at the accepted highest bid. The accepted order records its fee and seller share. An auction snapshots its commission at publication.
+- The seller records included sessions before delivery. The buyer accepts from the delivered state. Completion releases capacity and makes a review possible. Active simulated orders can be cancelled by the buyer. Provider-paid orders require provider review for refunds.
+- Registered buyers can start a provider sandbox reservation if configured. Confirmation checks the provider reference, matching local checkout ID, amount, and USD currency. Payment confirmed after the reservation ends moves to manual review.
 
 ## PostgreSQL or MariaDB migration
 
-Keep the application-facing operations and introduce an asynchronous adapter. Add versioned SQL migrations for the target database and retain foreign keys, the buyer/request uniqueness constraint, financial checks and integer cents. Use transactional seller-row locking for quota mutations and listing-row locking for checkout. Rewrite seed upserts and SQLite-specific queries such as `PRAGMA` and `rowid` ordering. Rerun the contract and race tests against the real database. If demo data needs to move, export/import profiles, listings and orders in dependency order, then reconcile row counts, cents, statuses and replay behavior before cutover.
+Keep domain behavior and the adapter's public operations. Introduce an asynchronous adapter with versioned migrations for the chosen database. Replace SQLite-specific `PRAGMA` setup, `rowid` ordering, and transaction details with target-specific equivalents. Use locks suitable for the target to serialize competing publication and capacity updates.
+
+Preserve foreign keys, uniqueness and idempotency, integer cents, commission snapshots, and clock behavior. Run concurrency and contract tests against the real target. For an existing demo export, move records in dependency order and reconcile data counts, statuses, expiry timestamps, and monetary totals. Rehearse backup, restore, and rollback before a production cutover.

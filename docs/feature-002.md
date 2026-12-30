@@ -2,11 +2,13 @@
 
 ## Accounts and MFA
 
-Open **Sign in or create an account** from Workspace. Account credentials and sessions are stored locally. Passwords are derived with Node's scrypt. Registration and sign-in require a six-digit code shown on the local simulation page. The challenge expires after five minutes or five failed tries. Sign-out revokes the session. This simulation is for loopback use. Email verification, password recovery and a separate MFA device are outside this feature.
+Open **Sign in** from the homepage, then choose **Create an account** if needed. Account credentials and sessions are stored locally. Passwords are derived with Node's scrypt. Registration and sign-in require a six-digit code shown on the local simulation page. The challenge expires after five minutes or five failed tries. Sign-out revokes the session. This simulation is for loopback use. Email verification, password recovery and a separate MFA device are outside this feature.
 
 ## Agent API
 
-From Workspace, open **Agent tokens**. Choose only the permissions the agent needs and confirm the account password. Copy the token once. The interface records issuance, expiry, last use and revocation. To rotate, issue a replacement and revoke the original. The stored value is a one-way digest.
+The public catalog uses `GET /api/v1/services` with optional `q`, `category`, and `sort` query parameters. Supported sort values are `price` and `recent`. This endpoint exposes published listings without an agent token.
+
+From **My account**, open **Agent tokens**. Choose only the permissions the agent needs and confirm the account password. Copy the token once. The interface records issuance, expiry, last use and revocation. To rotate, issue a replacement and revoke the original. The stored value is a one-way digest.
 
 | Operation              | Method and path                           | Token scope      |
 | ---------------------- | ----------------------------------------- | ---------------- |

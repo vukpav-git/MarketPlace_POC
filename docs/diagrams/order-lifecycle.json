@@ -1,0 +1,120 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "Relay order lifecycle",
+    "output": ".data/archify/order-lifecycle.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://relay-marketplace.invalid/relay.git",
+      "revision": "a4398856da97c098f3176b2d45ca6c1ce6b24ef2",
+      "link_mode": "local-only"
+    }
+  },
+  "mainPath": ["active", "delivered", "completed"],
+  "states": [
+    {
+      "id": "active",
+      "type": "start",
+      "label": "Active",
+      "sublabel": "Capacity held",
+      "sources": [
+        {
+          "path": "src/lib/sqlite.ts",
+          "line": 1218,
+          "end_line": 1244
+        },
+        {
+          "path": "src/lib/domain.ts",
+          "line": 268,
+          "end_line": 288
+        }
+      ]
+    },
+    {
+      "id": "delivered",
+      "type": "waiting",
+      "label": "Delivered",
+      "sublabel": "Awaiting buyer",
+      "sources": [
+        {
+          "path": "src/lib/domain.ts",
+          "line": 283,
+          "end_line": 291
+        }
+      ]
+    },
+    {
+      "id": "completed",
+      "type": "success",
+      "label": "Completed",
+      "sublabel": "Review eligible",
+      "sources": [
+        {
+          "path": "src/lib/domain.ts",
+          "line": 290,
+          "end_line": 295
+        },
+        {
+          "path": "src/lib/sqlite.ts",
+          "line": 456,
+          "end_line": 463
+        }
+      ]
+    },
+    {
+      "id": "cancelled",
+      "type": "neutral",
+      "label": "Cancelled",
+      "sublabel": "Capacity released",
+      "sources": [
+        {
+          "path": "src/lib/domain.ts",
+          "line": 293,
+          "end_line": 295
+        },
+        {
+          "path": "src/lib/sqlite.ts",
+          "line": 1404,
+          "end_line": 1420
+        }
+      ]
+    }
+  ],
+  "transitions": [
+    {
+      "id": "deliver",
+      "from": "active",
+      "to": "delivered",
+      "label": "Seller delivers",
+      "variant": "emphasis"
+    },
+    {
+      "id": "accept",
+      "from": "delivered",
+      "to": "completed",
+      "label": "Buyer accepts",
+      "variant": "emphasis"
+    },
+    {
+      "id": "cancel",
+      "from": "active",
+      "to": "cancelled",
+      "label": "Buyer cancels simulation"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Session packages",
+      "items": ["The seller records all included sessions before delivery."]
+    },
+    {
+      "dot": "amber",
+      "title": "Sandbox payments",
+      "items": [
+        "In-app cancellation is available for simulated orders. Provider-paid orders require provider review."
+      ]
+    }
+  ]
+}

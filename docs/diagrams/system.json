@@ -1,0 +1,210 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Relay system architecture",
+    "output": ".data/archify/system.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://relay-marketplace.invalid/relay.git",
+      "revision": "a4398856da97c098f3176b2d45ca6c1ce6b24ef2",
+      "link_mode": "local-only"
+    }
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "browser",
+      "type": "frontend",
+      "label": "Marketplace browser",
+      "sublabel": "Catalog, account and workspace",
+      "sources": [
+        {
+          "path": "src/app/layout.tsx",
+          "line": 41,
+          "end_line": 123
+        },
+        {
+          "path": "src/app/account/account-overview.tsx",
+          "line": 54,
+          "end_line": 138
+        }
+      ]
+    },
+    {
+      "id": "agent",
+      "type": "external",
+      "label": "Seller agent",
+      "sublabel": "Scoped bearer token",
+      "sources": [
+        {
+          "path": "src/lib/agent-api.ts",
+          "line": 14,
+          "end_line": 38
+        }
+      ]
+    },
+    {
+      "id": "next",
+      "type": "backend",
+      "label": "Next.js app",
+      "sublabel": "Pages, actions and REST",
+      "sources": [
+        {
+          "path": "package.json",
+          "line": 10,
+          "end_line": 19
+        },
+        {
+          "path": "src/app/actions.ts",
+          "line": 16,
+          "end_line": 53
+        },
+        {
+          "path": "src/app/api/v1/services/route.ts",
+          "line": 3,
+          "end_line": 14
+        }
+      ]
+    },
+    {
+      "id": "rules",
+      "type": "backend",
+      "label": "Marketplace and identity",
+      "sublabel": "Order rules and authorization",
+      "sources": [
+        {
+          "path": "src/lib/sqlite.ts",
+          "line": 191,
+          "end_line": 216
+        },
+        {
+          "path": "src/lib/sqlite.ts",
+          "line": 1182,
+          "end_line": 1215
+        },
+        {
+          "path": "src/lib/identity.ts",
+          "line": 210,
+          "end_line": 226
+        }
+      ]
+    },
+    {
+      "id": "database",
+      "type": "database",
+      "label": "SQLite",
+      "sublabel": "Local accounts and orders",
+      "sources": [
+        {
+          "path": "src/lib/server.ts",
+          "line": 15,
+          "end_line": 29
+        },
+        {
+          "path": "src/lib/sqlite.ts",
+          "line": 44,
+          "end_line": 70
+        }
+      ]
+    },
+    {
+      "id": "payments",
+      "type": "backend",
+      "label": "Sandbox checkout",
+      "sublabel": "Actions and provider adapter",
+      "sources": [
+        {
+          "path": "src/app/payments/actions.ts",
+          "line": 8,
+          "end_line": 85
+        }
+      ]
+    },
+    {
+      "id": "providers",
+      "type": "external",
+      "label": "Stripe and PayPal",
+      "sublabel": "Sandbox endpoints",
+      "sources": [
+        {
+          "path": "src/lib/sandbox.ts",
+          "line": 22,
+          "end_line": 61
+        },
+        {
+          "path": "src/lib/sandbox.ts",
+          "line": 189,
+          "end_line": 246
+        }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "browser-to-next",
+      "from": "browser",
+      "to": "next",
+      "label": "Browse and act",
+      "variant": "emphasis"
+    },
+    {
+      "id": "agent-to-next",
+      "from": "agent",
+      "to": "next",
+      "label": "Listing REST",
+      "variant": "default"
+    },
+    {
+      "id": "next-to-rules",
+      "from": "next",
+      "to": "rules",
+      "label": "Read and mutate",
+      "variant": "emphasis"
+    },
+    {
+      "id": "rules-to-database",
+      "from": "rules",
+      "to": "database",
+      "label": "SQL transactions",
+      "variant": "emphasis"
+    },
+    {
+      "id": "next-to-payments",
+      "from": "next",
+      "to": "payments",
+      "label": "If configured",
+      "variant": "default"
+    },
+    {
+      "id": "payments-to-providers",
+      "from": "payments",
+      "to": "providers",
+      "label": "Test HTTPS",
+      "variant": "default"
+    },
+    {
+      "id": "payments-to-rules",
+      "from": "payments",
+      "to": "rules",
+      "label": "Confirm verified receipt",
+      "variant": "default"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "One local app",
+      "items": ["Binding is to loopback. SQLite holds durable state."]
+    },
+    {
+      "dot": "emerald",
+      "title": "Default checkout",
+      "items": [
+        "Local simulation records the order without an external payment request."
+      ]
+    }
+  ]
+}

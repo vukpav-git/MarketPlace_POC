@@ -1,0 +1,155 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "One account for buying and selling",
+    "output": ".data/archify/account-flow.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://relay-marketplace.invalid/relay.git",
+      "revision": "a4398856da97c098f3176b2d45ca6c1ce6b24ef2",
+      "link_mode": "local-only"
+    }
+  },
+  "participants": [
+    {
+      "id": "browser",
+      "type": "frontend",
+      "label": "Browser",
+      "sublabel": "One profile",
+      "sources": [
+        {
+          "path": "src/app/account/page.tsx",
+          "line": 21,
+          "end_line": 65
+        },
+        {
+          "path": "src/app/account/verify/page.tsx",
+          "line": 21,
+          "end_line": 53
+        }
+      ]
+    },
+    {
+      "id": "app",
+      "type": "backend",
+      "label": "Next.js",
+      "sublabel": "Account actions",
+      "sources": [
+        {
+          "path": "src/app/account/actions.ts",
+          "line": 21,
+          "end_line": 78
+        },
+        {
+          "path": "src/app/account/account-overview.tsx",
+          "line": 54,
+          "end_line": 138
+        }
+      ]
+    },
+    {
+      "id": "identity",
+      "type": "security",
+      "label": "Local identity",
+      "sublabel": "Persistent SQLite",
+      "sources": [
+        {
+          "path": "src/lib/identity.ts",
+          "line": 93,
+          "end_line": 126
+        },
+        {
+          "path": "src/lib/identity.ts",
+          "line": 148,
+          "end_line": 217
+        },
+        {
+          "path": "src/lib/server.ts",
+          "line": 32,
+          "end_line": 48
+        }
+      ]
+    }
+  ],
+  "messages": [
+    {
+      "id": "submit",
+      "from": "browser",
+      "to": "app",
+      "y": 165,
+      "label": "Register or sign in",
+      "variant": "emphasis"
+    },
+    {
+      "id": "issue",
+      "from": "app",
+      "to": "identity",
+      "y": 205,
+      "label": "Check credentials and issue challenge",
+      "variant": "security"
+    },
+    {
+      "id": "created",
+      "from": "identity",
+      "to": "app",
+      "y": 245,
+      "label": "Challenge reference",
+      "variant": "return"
+    },
+    {
+      "id": "show",
+      "from": "app",
+      "to": "browser",
+      "y": 285,
+      "label": "Show simulated MFA",
+      "variant": "return"
+    },
+    {
+      "id": "verify",
+      "from": "browser",
+      "to": "app",
+      "y": 340,
+      "label": "Submit verification code",
+      "variant": "emphasis"
+    },
+    {
+      "id": "verify-store",
+      "from": "app",
+      "to": "identity",
+      "y": 380,
+      "label": "Verify challenge",
+      "variant": "security"
+    },
+    {
+      "id": "session",
+      "from": "identity",
+      "to": "app",
+      "y": 420,
+      "label": "Session for the same profile",
+      "variant": "return"
+    },
+    {
+      "id": "overview",
+      "from": "app",
+      "to": "browser",
+      "y": 460,
+      "label": "Set session cookie and return",
+      "variant": "return"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "One profile",
+      "items": ["Buying and Selling read the same account ID."]
+    },
+    {
+      "dot": "amber",
+      "title": "Task return",
+      "items": [
+        "An allowlisted continuation can return the user to a service or workspace tool."
+      ]
+    }
+  ]
+}

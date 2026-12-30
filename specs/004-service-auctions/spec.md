@@ -13,7 +13,7 @@ A seller chooses seven-day bidding when publishing a service and sets the minimu
 
 ### User Story 2 — Bid on a service
 
-A signed-in buyer places a bid at or above the minimum and above any previous bid. An accepted bid updates the displayed highest bid. The buyer can revisit the listing from their workspace to know whether they are leading, outbid or won.
+A registered buyer or active demo persona places a bid at or above the minimum and above any previous bid. An accepted bid updates the displayed highest bid. Buyers can revisit the listing or use My bids to see whether they are leading, outbid or won.
 
 **Independent test**: Place two increasing bids from different buyers and confirm that a tied, lower or late bid is rejected.
 

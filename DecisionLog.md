@@ -134,3 +134,11 @@
 - Decision: Use the verified session in the public header. Show both activity sections on `/account` and continue to route detailed tools through their existing links.
 - Decision: Use the same registration form and profile for either activity. Default successful sign-in and registration to the account page and honor explicitly allowlisted task destinations.
 - Evidence: [Feature 011](specs/011-unified-account/spec.md), including a browser journey that buys, publishes, signs out, and signs back in under one profile.
+
+### DEC-0017 — Documentation baseline and request boundaries
+
+- Status: Accepted
+- Origin: User requested a complete documentation refresh, specification reconciliation, prompt history, testing and security review, and Archify diagrams.
+- Decision: Document the current workspace and account behavior alongside the original feature decisions. Record the unused 009 identifier and distinguish hosted/provider verification from tests using local fixtures.
+- Decision: Share a streaming byte limit between agent listing JSON and payment webhook bodies. Expand the existing aggregate coverage gate to identity, sandbox adapters, validated return paths, and request-body parsing.
+- Evidence: [Verification](docs/verification.md), [security](SECURITY.md), [prompt history](docs/prompt-history.md), and [diagram sources](docs/diagrams/README.md).

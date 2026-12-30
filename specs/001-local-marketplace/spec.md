@@ -17,7 +17,7 @@
 3. Build the responsive catalog, detail pages, workspace and demo pricing.
 4. Verify the production build, exercise desktop and mobile journeys, and record results.
 
-The project uses the Spec Kit constitution/spec/plan pattern. The Specify CLI is not installed locally.
+Feature 001 started with the constitution/spec/plan pattern. Feature 002 added the locally versioned Spec Kit workflow and PowerShell scripts. See the [specification index](../README.md) and [current demo guide](../../docs/usage.md) for the later account, sandbox, and commerce slices.
 
 ## Acceptance evidence
 
@@ -31,4 +31,4 @@ The project uses the Spec Kit constitution/spec/plan pattern. The Specify CLI is
 | POC-6 | Repeatable seed test, local server smoke check and Chrome verification at 1440 and 390 pixels.                                     |
 | POC-7 | Playwright verifies device appearance, keyboard access to the theme control, saved preferences, reset to System and mobile layout. |
 
-Evidence for automated checks is in `tests/` and `e2e/`. The enterprise brief remains the roadmap for integrated authentication, external providers and operational readiness.
+Evidence for automated checks is in `tests/` and `e2e/`. Later features delivered local registered accounts and optional sandbox adapters. The [enterprise brief status](../../docs/enterprise-brief-status.md) tracks production identity, provider onboarding, and operations.

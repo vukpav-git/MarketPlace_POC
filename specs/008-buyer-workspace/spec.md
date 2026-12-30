@@ -9,7 +9,7 @@
 2. **Find purchases.** A buyer opens purchase history, filters by status, checks pending sandbox payments, and opens their order details. They can accept a delivery, cancel an eligible simulated order, or review a completed purchase.
 3. **Review scores given.** A buyer can see the ratings and written reviews they submitted, their average score given, and the orders associated with those reviews.
 4. **Present the demo.** Ava Morgan has bidding activity, purchases in multiple states and reviews with different scores.
-5. **Register as a buyer.** A guest opens the buyer dashboard, creates a local buyer account, completes simulated MFA and lands in the buyer workspace.
+5. **Register from a buying task.** A guest opens the buyer dashboard, uses the shared registration form, completes simulated MFA and returns to that view. Direct registration opens both Buying and Selling in My account.
 6. **Save payment methods.** A buyer can save a predefined test card, set a default, use it on a simulated purchase or auction claim, and remove it. A completed checkout retains its display label.
 
 ## Requirements

@@ -3,6 +3,8 @@
 **Feature**: `007-seller-commerce`  
 **Status**: Accepted
 
+Registered accounts reach selling tools from [My account](../011-unified-account/spec.md). The seller dashboard still supports seeded-presentation flows and direct links. Feature 010 added owned-offer controls and plan context there.
+
 ## User Scenarios & Testing
 
 1. **Explore a richer storefront.** A visitor sees seller-specific artwork, skills, ratings, buyer feedback and active offers. The homepage presents featured sellers with distinct visual accents and links to their storefronts.
