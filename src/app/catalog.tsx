@@ -8,6 +8,7 @@ import {
   type Category,
   type Listing,
 } from "../lib/domain";
+import { catalogUrl } from "../lib/catalog-filters";
 import { ServiceRating } from "./reviews";
 
 export const categoryArt: Record<Category, string> = {
@@ -126,10 +127,6 @@ export function ServiceCard({
   );
 }
 
-export function categoryLink(category?: Category, q?: string, sort?: string) {
-  const query = new URLSearchParams();
-  if (category) query.set("category", category);
-  if (q) query.set("q", q);
-  if (sort) query.set("sort", sort);
-  return (query.size ? "/?" + query : "/") + "#services";
+export function categoryLink(category: Category) {
+  return catalogUrl({ q: "", category: [category], sort: "" }, "#services");
 }

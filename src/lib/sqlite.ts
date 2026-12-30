@@ -3,6 +3,7 @@ import { DatabaseSync } from "node:sqlite";
 import type { ActivityItem } from "./activity.ts";
 import {
   auctionDuration,
+  categories,
   demoProfiles,
   isPlan,
   MarketError,
@@ -601,15 +602,26 @@ export class Marketplace {
         : sort === "recent"
           ? "l.published DESC, l.id"
           : "l.featured DESC, l.published DESC, l.id";
-    const needle = q.trim().slice(0, 120).toLowerCase();
+    const terms = q.slice(0, 120).toLowerCase().match(/\S+/g) ?? [];
+    const selected =
+      typeof category === "string" ? (category ? [category] : []) : category;
     return (
       this.db
         .prepare(
-          `${selectListing} WHERE l.state = 'published' AND (? = '' OR l.category = ?)
-      AND instr(lower(l.title || ' ' || l.description || ' ' || p.name), ?) > 0
-      ORDER BY ${order}`,
+          `${selectListing} WHERE l.state = 'published'
+            AND (:categoryList = '[]' OR l.category IN (SELECT value FROM json_each(:categoryList)))
+            AND NOT EXISTS (
+              SELECT 1 FROM json_each(:terms)
+              WHERE instr(lower(l.title || ' ' || l.description || ' ' || p.name || ' ' ||
+                coalesce(json_extract(:labels, '$.' || l.category), '')), value) = 0
+            )
+          ORDER BY ${order}`,
         )
-        .all(category, category, needle) as unknown as ListingRow[]
+        .all({
+          categoryList: JSON.stringify(selected),
+          labels: JSON.stringify(categories),
+          terms: JSON.stringify(terms),
+        }) as unknown as ListingRow[]
     ).map(listingFromRow);
   }
 

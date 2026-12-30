@@ -106,6 +106,75 @@
   background: #efffb9;
 }
 
+.landing-hero-copy .landing-search-status {
+  min-height: 1.5em;
+  margin-block: 4px 0;
+  font-size: 0.8rem;
+}
+
+.catalog-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.landing-catalog .browse-head h2 {
+  overflow-wrap: anywhere;
+}
+
+.catalog-categories {
+  position: relative;
+  z-index: 1;
+}
+
+.catalog-categories summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+.catalog-categories summary::-webkit-details-marker {
+  display: none;
+}
+
+.catalog-categories fieldset {
+  position: absolute;
+  inset-block-start: calc(100% + 5px);
+  inset-inline-start: 0;
+  width: max-content;
+  min-width: 206px;
+  padding: 5px;
+  border: 1px solid var(--field-line);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  box-shadow: 0 8px 20px #100b2430;
+}
+
+.catalog-categories label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding-inline: 8px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.catalog-categories label:hover,
+.catalog-categories label:focus-within {
+  background: var(--purple-soft);
+}
+
+.catalog-categories input {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--primary);
+}
+
+.catalog-filters > button {
+  min-height: 44px;
+}
+
 .landing-section,
 .landing-auctions {
   margin-top: clamp(32px, 4.5vw, 66px);
@@ -147,7 +216,7 @@
 }
 
 .landing-category:hover,
-.landing-category[aria-current="true"] {
+.landing-category[data-selected="true"] {
   border-color: var(--raised-line);
   background: var(--purple-soft);
 }
@@ -356,6 +425,9 @@
   }
   .landing-category-label svg {
     display: none;
+  }
+  .landing-category[data-selected="true"] .landing-category-label svg {
+    display: block;
   }
   .landing-category-label,
   .landing-categories .text-link {

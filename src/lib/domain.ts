@@ -129,7 +129,7 @@ export interface Order {
 }
 export interface CatalogQuery {
   q?: string;
-  category?: string;
+  category?: string | readonly string[];
   sort?: string;
 }
 export interface OrderDetails extends Order {

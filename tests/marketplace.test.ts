@@ -64,6 +64,30 @@ test("catalog seed is repeatable, searchable, and excludes paused listings", () 
     assert.equal(db.catalog({ q: listing.title }).length, 1);
   }));
 
+test("catalog combines selected categories and matches partial words in any order", () =>
+  fixture((db) => {
+    db.seed();
+    const combined = db.catalog({ category: ["design", "development"] });
+    assert.deepEqual(
+      new Set(combined.map((item) => item.category)),
+      new Set(["design", "development"]),
+    );
+    assert.deepEqual(
+      db
+        .catalog({ q: "site prod", category: ["development", "design"] })
+        .map((item) => item.id),
+      ["product-site"],
+    );
+    assert.deepEqual(
+      db.catalog({ q: "site prod", category: ["design", "video"] }),
+      [],
+    );
+    assert.deepEqual(
+      db.catalog({ q: "  AI   WORKFlOW " }).map((item) => item.id),
+      ["workflow"],
+    );
+  }));
+
 test("publication enforces ownership, validation, monthly quota and reactivation", () =>
   fixture((db) => {
     db.seed();
