@@ -1,6 +1,7 @@
 import Stripe from "stripe";
 import { marketplace } from "../../../../../../lib/server";
 import { Sandbox } from "../../../../../../lib/sandbox";
+import { readBoundedText } from "../../../../../../lib/request-body";
 
 export async function POST(
   request: Request,
@@ -9,13 +10,11 @@ export async function POST(
   const { provider } = await params;
   if (provider !== "stripe" && provider !== "paypal")
     return new Response(null, { status: 404 });
-  const contentLength = Number(request.headers.get("content-length"));
-  if (contentLength > 262144) return new Response(null, { status: 413 });
-  const body = await request.text();
-  if (body.length > 262144) return new Response(null, { status: 413 });
   let reference: string;
   const sandbox = new Sandbox();
   try {
+    const body = await readBoundedText(request, 262144);
+    if (body === undefined) return new Response(null, { status: 413 });
     if (provider === "stripe") {
       const signature = request.headers.get("stripe-signature");
       const secret = process.env.STRIPE_SANDBOX_WEBHOOK_SECRET;

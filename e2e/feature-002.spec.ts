@@ -1,5 +1,17 @@
 import { expect, test } from "@playwright/test";
 
+test("sandbox webhook routes reject oversized requests and unsigned Stripe deliveries", async ({
+  request,
+}) => {
+  const endpoint = "/api/v1/payments/webhooks/stripe";
+  const oversized = await request.post(endpoint, {
+    data: " ".repeat(256 * 1024 + 1),
+  });
+  expect(oversized.status()).toBe(413);
+  const unsigned = await request.post(endpoint, { data: {} });
+  expect(unsigned.status()).toBe(400);
+});
+
 test("registers with simulated MFA and completes a scoped agent listing journey", async ({
   page,
   context,

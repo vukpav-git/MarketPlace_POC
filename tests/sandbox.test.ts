@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { providerConfig, Sandbox, type Payment } from "../src/lib/sandbox.ts";
+import {
+  providerConfig,
+  reservationExpired,
+  Sandbox,
+  type Payment,
+} from "../src/lib/sandbox.ts";
 import { Marketplace } from "../src/lib/sqlite.ts";
 
 test("Stripe test integration binds the receipt, pins the endpoint and rejects live configuration", async () => {
@@ -166,6 +171,7 @@ test("sandbox reservation and verification preserve capacity and create exactly 
     const item = db.listing("workflow");
     assert.ok(item);
     const payment = db.reserveSandbox(buyer, item.id, "try", "stripe");
+    assert.equal(reservationExpired(payment), false);
     assert.equal(
       db.reserveSandbox(buyer, item.id, "try", "stripe").id,
       payment.id,
@@ -207,6 +213,7 @@ test("sandbox reservation and verification preserve capacity and create exactly 
       "https://www.sandbox.paypal.com/fixture",
     );
     t.mock.method(Date, "now", () => late.expires + 1);
+    assert.equal(reservationExpired(late), true);
     assert.equal(
       db.confirmSandbox(late.id, {
         ...receipt,
@@ -219,4 +226,101 @@ test("sandbox reservation and verification preserve capacity and create exactly 
   } finally {
     db.close();
   }
+});
+
+test("sandbox Stripe fails closed on non-test or unexpected checkout responses", async () => {
+  const payment: Payment = {
+    id: "checkout",
+    provider: "stripe",
+    buyer: "buyer",
+    listing: "workflow",
+    title: "Test",
+    total: 62000,
+    expires: 1000,
+    state: "pending",
+    reference: "cs_test_fixture",
+    url: null,
+  };
+  const origin = "http://localhost/return";
+  const stripeConfig = {
+    stripe: ["sk", "test", "fixture"].join("_"),
+    paypal: undefined,
+  };
+  const unavailable = new Sandbox({ stripe: undefined, paypal: undefined });
+  await assert.rejects(
+    unavailable.start(payment, origin, origin),
+    /not configured/i,
+  );
+  assert.equal(
+    await unavailable.confirm({ ...payment, reference: null }, false),
+    undefined,
+  );
+  const stripe = new Sandbox(stripeConfig, async () =>
+    Response.json({
+      id: payment.reference,
+      livemode: false,
+      url: "https://example.test/payment",
+      status: "open",
+      payment_status: "unpaid",
+    }),
+  );
+  assert.equal(await stripe.confirm(payment, false), undefined);
+  await assert.rejects(
+    stripe.start(payment, origin, origin),
+    /sandbox provider request failed/i,
+  );
+  await assert.rejects(
+    stripe.confirm({ ...payment, reference: "invalid-reference" }, false),
+    /sandbox provider request failed/i,
+  );
+  const failed = new Sandbox(
+    stripeConfig,
+    async () => new Response(null, { status: 503 }),
+  );
+  await assert.rejects(
+    failed.confirm(payment, false),
+    /sandbox provider request failed/i,
+  );
+});
+
+test("PayPal confirms webhook signatures through its sandbox verification endpoint", async () => {
+  assert.equal(
+    providerConfig({ PAYPAL_SANDBOX_CLIENT_ID: "client" }).paypal,
+    undefined,
+  );
+  const config = providerConfig({
+    PAYPAL_SANDBOX_CLIENT_ID: "client",
+    PAYPAL_SANDBOX_CLIENT_SECRET: "fixture",
+  });
+  assert.deepEqual(config.paypal, { id: "client", secret: "fixture" });
+  const headers = new Headers({
+    "paypal-transmission-id": "fixture-transmission",
+  });
+  let accepted = false;
+  const paypal = new Sandbox(config, async (input, init) => {
+    const endpoint = new URL(String(input));
+    assert.equal(endpoint.origin, "https://api-m.sandbox.paypal.com");
+    if (endpoint.pathname === "/v1/oauth2/token")
+      return Response.json({ access_token: "fixture-token" });
+    assert.equal(
+      endpoint.pathname,
+      "/v1/notifications/verify-webhook-signature",
+    );
+    const body = JSON.parse(String(init?.body));
+    assert.equal(body.transmission_id, "fixture-transmission");
+    assert.equal(body.webhook_id, "fixture-webhook");
+    return Response.json({
+      verification_status: accepted ? "SUCCESS" : "FAILURE",
+    });
+  });
+  const event = { event_type: "PAYMENT.CAPTURE.COMPLETED" };
+  assert.equal(
+    await paypal.verifyPayPalWebhook(event, headers, "fixture-webhook"),
+    false,
+  );
+  accepted = true;
+  assert.equal(
+    await paypal.verifyPayPalWebhook(event, headers, "fixture-webhook"),
+    true,
+  );
 });

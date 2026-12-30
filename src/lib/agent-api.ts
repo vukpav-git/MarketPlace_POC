@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { isMarketError, type ListingInput } from "./domain";
 import type { Scope } from "./identity";
+import { readBoundedText } from "./request-body";
 import { marketplace } from "./server";
 
 export class ApiError extends Error {
@@ -59,24 +60,15 @@ export async function listingInput(request: Request): Promise<ListingInput> {
   ) {
     throw new ApiError(415, "Send application/json.");
   }
-  const reader = request.body?.getReader();
-  if (!reader) throw new ApiError(400, "A JSON listing is required.");
-  const decoder = new TextDecoder();
-  let text = "";
-  let bytes = 0;
-  for (;;) {
-    const chunk = await reader.read();
-    if (chunk.done) break;
-    bytes += chunk.value.length;
-    if (bytes > 8192) {
-      await reader.cancel();
-      throw new ApiError(413, "Listing body exceeds 8 KiB.");
-    }
-    text += decoder.decode(chunk.value, { stream: true });
-  }
+  if (!request.body) throw new ApiError(400, "A JSON listing is required.");
+  const text = await readBoundedText(request, 8192).catch(() => {
+    throw new ApiError(400, "Unable to read the listing body.");
+  });
+  if (text === undefined)
+    throw new ApiError(413, "Listing body exceeds 8 KiB.");
   let body: unknown;
   try {
-    body = JSON.parse(text + decoder.decode()) as unknown;
+    body = JSON.parse(text) as unknown;
   } catch {
     throw new ApiError(400, "Invalid JSON.");
   }

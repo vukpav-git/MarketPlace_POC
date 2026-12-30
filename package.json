@@ -15,7 +15,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "node --test tests/*.test.ts",
-    "test:coverage": "node --test --experimental-test-coverage --test-coverage-include=src/lib/domain.ts --test-coverage-include=src/lib/sqlite.ts --test-coverage-lines=80 --test-coverage-branches=80 --test-coverage-functions=80 tests/*.test.ts",
+    "test:coverage": "node --test --experimental-test-coverage --test-coverage-include-all --test-coverage-include=src/lib/domain.ts --test-coverage-include=src/lib/sqlite.ts --test-coverage-include=src/lib/identity.ts --test-coverage-include=src/lib/sandbox.ts --test-coverage-include=src/lib/service-return.ts --test-coverage-include=src/lib/request-body.ts --test-coverage-lines=80 --test-coverage-branches=80 --test-coverage-functions=80 tests/*.test.ts",
     "test:e2e": "playwright test",
     "check": "npm run format:check && npm run lint && npm run typecheck && npm run test:coverage"
   },
